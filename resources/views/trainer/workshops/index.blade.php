@@ -2,7 +2,7 @@
     <x-slot name="title">Workshops — B-READY</x-slot>
 
     <div class="bready-page-header">
-        <div class="bready-page-shell flex flex-col justify-between gap-5 py-7 sm:flex-row sm:items-end">
+        <div class="flex w-full flex-col justify-between gap-5 px-4 py-7 sm:flex-row sm:items-end sm:px-6 lg:px-8">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Training management</p>
                 <h1 class="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-950">Workshops</h1>
@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    <div class="bready-page-shell mt-6 space-y-6">
+    <div class="mt-6 w-full space-y-6 px-4 sm:px-6 lg:px-8">
         @if (session('success'))
             <div class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800" role="alert">
                 <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
