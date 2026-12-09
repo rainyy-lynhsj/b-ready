@@ -27,13 +27,13 @@ test('new courses default to draft', function () {
         ->get(route('trainer.courses.create'))
         ->assertOk()
         ->assertDontSee('name="status"', false)
-        ->assertSee('Publication Status')
+        ->assertSee('Save as draft or publish now')
         ->assertSee('name="publication_action"', false)
         ->assertSee('value="save"', false)
         ->assertSee('value="publish"', false)
-        ->assertSee('>Save</span>', false)
-        ->assertSee('>Publish</span>', false)
-        ->assertSeeInOrder(['Courses', 'Create Course'])
+        ->assertSee('Save draft')
+        ->assertSee('Publish course')
+        ->assertSeeInOrder(['Courses', 'Create a course'])
         ->assertSee('Disaster Preparedness for Teachers')
         ->assertSee('A structured disaster preparedness training program')
         ->assertSee('Understand common disaster risks.');
@@ -170,7 +170,7 @@ test('create course page loads existing materials without requiring a material s
     $this->actingAs($trainer)
         ->get(route('trainer.courses.create'))
         ->assertOk()
-        ->assertSee('Create Course');
+        ->assertSee('Create a course');
 });
 
 test('trainers can publish a draft course explicitly and see unpublish only after publication', function () {

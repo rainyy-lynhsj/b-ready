@@ -2,7 +2,7 @@
     <x-slot name="title">Trainer Dashboard</x-slot>
 
     <div class="bg-white border-b border-slate-200/80">
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-7 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div class="flex w-full flex-col gap-5 px-4 py-7 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Trainer</p>
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Dashboard</h1>
@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    <div class="mx-auto mt-6 w-full max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mt-6 w-full space-y-6 px-4 sm:px-6 lg:px-8">
 
         <!-- Quick Stats Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -265,6 +265,82 @@
                             <span><strong>Review outcomes:</strong> Track progress, submissions, and certificates.</span>
                         </li>
                     </ol>
+                </div>
+
+                <!-- Quick Actions Card -->
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                    <h2 class="text-sm font-bold text-slate-900">Quick actions</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Jump straight into your next task.</p>
+
+                    <div class="mt-4 grid grid-cols-2 gap-2.5">
+                        <a href="{{ route('trainer.courses.create') }}" class="group rounded-xl border border-slate-200 bg-slate-50/60 p-3 transition hover:border-emerald-300 hover:bg-emerald-50">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 transition group-hover:bg-emerald-600 group-hover:text-white">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                            </span>
+                            <span class="mt-2 block text-xs font-semibold text-slate-700 group-hover:text-emerald-800">New course</span>
+                        </a>
+
+                        <a href="{{ route('trainer.workshops.create') }}" class="group rounded-xl border border-slate-200 bg-slate-50/60 p-3 transition hover:border-blue-300 hover:bg-blue-50">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3v3m8-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1z"/>
+                                </svg>
+                            </span>
+                            <span class="mt-2 block text-xs font-semibold text-slate-700 group-hover:text-blue-800">Schedule workshop</span>
+                        </a>
+
+                        <a href="{{ route('trainer.modules.index') }}" class="group rounded-xl border border-slate-200 bg-slate-50/60 p-3 transition hover:border-amber-300 hover:bg-amber-50">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-700 transition group-hover:bg-amber-500 group-hover:text-white">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                                </svg>
+                            </span>
+                            <span class="mt-2 block text-xs font-semibold text-slate-700 group-hover:text-amber-800">Module quizzes</span>
+                        </a>
+
+                        <a href="{{ route('trainer.reports') }}" class="group rounded-xl border border-slate-200 bg-slate-50/60 p-3 transition hover:border-purple-300 hover:bg-purple-50">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 text-purple-700 transition group-hover:bg-purple-600 group-hover:text-white">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                            </span>
+                            <span class="mt-2 block text-xs font-semibold text-slate-700 group-hover:text-purple-800">Reports</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Awaiting Review Card -->
+                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-sm font-bold text-slate-900">Awaiting review</h2>
+                            @if($pendingCertificatesCount > 0)
+                                <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">{{ $pendingCertificatesCount }}</span>
+                            @endif
+                        </div>
+                        <a href="{{ route('trainer.certificates.pending') }}" class="shrink-0 text-xs font-semibold text-emerald-700 hover:text-emerald-800">View all</a>
+                    </div>
+
+                    @if(isset($pendingCertificates) && $pendingCertificates->isNotEmpty())
+                        <ul class="divide-y divide-slate-100">
+                            @foreach($pendingCertificates as $certification)
+                                <li class="px-5 py-3.5">
+                                    <p class="truncate text-sm font-semibold text-slate-900">{{ $certification->teacher?->name ?? 'Teacher' }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $certification->workshop?->title ?? 'Workshop' }}</p>
+                                    <p class="mt-1 text-[11px] font-medium text-amber-700">
+                                        {{ $certification->certified_at?->diffForHumans() ?? 'Waiting for signature' }}
+                                    </p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="px-5 py-6 text-center">
+                            <p class="text-sm font-semibold text-slate-800">All caught up</p>
+                            <p class="mt-1 text-xs text-slate-500">No certificates are waiting for your signature.</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

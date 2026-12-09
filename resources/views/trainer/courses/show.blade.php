@@ -239,14 +239,6 @@
                         <h2 class="text-xl font-bold text-slate-900 tracking-tight">Course Modules</h2>
                         <p class="text-sm text-slate-500 mt-0.5">Sequential learning units, training materials, and module quizzes.</p>
                     </div>
-
-                    <a href="{{ route('trainer.modules.create', $moduleCreateRoute) }}"
-                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-sm transition shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Add Module
-                    </a>
                 </div>
 
                 @if ($modules->count() > 0)
@@ -348,10 +340,6 @@
                                                 <h4 class="text-sm font-bold text-slate-900">Training Materials</h4>
                                                 <p class="text-xs text-slate-500">Guides, handouts, slides, videos, or reference links for this module.</p>
                                             </div>
-                                            <a href="{{ route('trainer.materials.create', $moduleRoute) }}"
-                                               class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
-                                                + Add Material
-                                            </a>
                                         </div>
 
                                         @if ($module->materials->count() > 0)

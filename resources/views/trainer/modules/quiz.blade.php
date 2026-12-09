@@ -197,9 +197,6 @@
                                 <p class="text-xs text-slate-500">Choose multiple choice, true/false, or fill in the blank for each question.</p>
                             </div>
                         </div>
-                        <button type="button" id="add-question" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
-                            + Add question
-                        </button>
                     </div>
 
                     <div id="questions" class="space-y-5">
@@ -235,17 +232,16 @@
 
                                 <div data-question-type="multiple_choice" class="question-type-fields grid gap-3 sm:grid-cols-2">
                                     @foreach (range(0, 3) as $choiceIndex)
-                                        <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-200/80">
+                                        <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 transition focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-500/10 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50/60">
                                             <input type="radio" name="questions[{{ $questionIndex }}][correct_choice]" value="{{ $choiceIndex }}" required
                                                 {{ (int) ($question['correct_choice'] ?? 0) === $choiceIndex ? 'checked' : '' }}
                                                 aria-label="Mark option {{ $choiceIndex + 1 }} as correct"
-                                                class="mt-2.5 border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                                            <div class="flex-1">
-                                                <label class="block text-[11px] font-semibold text-slate-500">Option {{ $choiceIndex + 1 }}</label>
-                                                <input type="text" name="questions[{{ $questionIndex }}][choices][{{ $choiceIndex }}][text]" required maxlength="1000"
-                                                    value="{{ $question['choices'][$choiceIndex]['text'] ?? '' }}"
-                                                    class="mt-1 block w-full rounded-lg border-slate-200 shadow-2xs text-xs focus:border-emerald-500 focus:ring-emerald-500/20">
-                                            </div>
+                                                class="h-4 w-4 shrink-0 border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                            <input type="text" name="questions[{{ $questionIndex }}][choices][{{ $choiceIndex }}][text]" required maxlength="1000"
+                                                value="{{ $question['choices'][$choiceIndex]['text'] ?? '' }}"
+                                                placeholder="Option {{ $choiceIndex + 1 }}"
+                                                aria-label="Option {{ $choiceIndex + 1 }} text"
+                                                class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:shadow-none focus:ring-0">
                                         </div>
                                     @endforeach
                                 </div>
@@ -266,6 +262,12 @@
                                 </div>
                             </fieldset>
                         @endforeach
+                    </div>
+
+                    <div class="flex items-center justify-end border-t border-slate-100 pt-5">
+                        <button type="button" id="add-question" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
+                            + Add question
+                        </button>
                     </div>
                 </section>
 
@@ -309,12 +311,9 @@
                     </div>
                     <div data-question-type="multiple_choice" class="question-type-fields grid gap-3 sm:grid-cols-2">
                         @foreach (range(0, 3) as $choiceIndex)
-                            <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-200/80">
-                                <input type="radio" name="questions[__QUESTION__][correct_choice]" value="{{ $choiceIndex }}" required aria-label="Mark option {{ $choiceIndex + 1 }} as correct" class="mt-2.5 border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                                <div class="flex-1">
-                                    <label class="block text-[11px] font-semibold text-slate-500">Option {{ $choiceIndex + 1 }}</label>
-                                    <input type="text" name="questions[__QUESTION__][choices][{{ $choiceIndex }}][text]" required maxlength="1000" class="mt-1 block w-full rounded-lg border-slate-200 shadow-2xs text-xs focus:border-emerald-500 focus:ring-emerald-500/20">
-                                </div>
+                            <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 transition focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-500/10 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50/60">
+                                <input type="radio" name="questions[__QUESTION__][correct_choice]" value="{{ $choiceIndex }}" required aria-label="Mark option {{ $choiceIndex + 1 }} as correct" class="h-4 w-4 shrink-0 border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                <input type="text" name="questions[__QUESTION__][choices][{{ $choiceIndex }}][text]" required maxlength="1000" placeholder="Option {{ $choiceIndex + 1 }}" aria-label="Option {{ $choiceIndex + 1 }} text" class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:shadow-none focus:ring-0">
                             </div>
                         @endforeach
                     </div>
@@ -369,7 +368,7 @@
             });
 
             document.getElementById('add-question').addEventListener('click', () => {
-                const html = template.innerHTML.replaceAll('__QUESTION__', String(questionIndex++));
+                const html = template.innerHTML.replaceAll('_QUESTION_', String(questionIndex++));
                 questions.insertAdjacentHTML('beforeend', html);
                 updateQuestionType(questions.lastElementChild);
             });
