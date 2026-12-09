@@ -8,12 +8,6 @@
                 <h1 class="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-950">Workshops</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Create training sessions, manage participants, and monitor progress.</p>
             </div>
-            <a href="{{ route('trainer.workshops.create') }}" class="bready-primary-button shrink-0">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"/>
-                </svg>
-                Create workshop
-            </a>
         </div>
     </div>
 
