@@ -1,8 +1,7 @@
 <x-guest-layout>
-    <div class="mb-7 text-center">
-        <span class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">B-READY account</span>
-        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">Welcome back</h1>
-        <p class="mt-1.5 text-sm leading-6 text-slate-500">Sign in to continue to your workspace.</p>
+    <div class="mb-7">
+        <h1 class="text-3xl font-extrabold tracking-tight text-teal-950">Welcome back</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Sign in to continue to your workspace.</p>
     </div>
 
     <!-- Session Status -->
@@ -36,12 +35,12 @@
             <span class="ml-2 text-sm text-slate-600">Remember me</span>
         </label>
 
-        <x-primary-button class="w-full justify-center bg-emerald-600 px-6 py-3 text-sm hover:bg-emerald-700 focus:bg-emerald-700 active:bg-emerald-800 focus:ring-emerald-500">
+        <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl bg-teal-800 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 active:bg-teal-950">
             {{ __('Sign in') }}
-        </x-primary-button>
+        </button>
 
-        <div class="border-t border-slate-200 pt-5 text-center">
-            <p class="mb-2.5 text-xs text-slate-500">Need access to B-READY?</p>
+        <div class="border-t border-emerald-100 pt-5 text-center">
+            <p class="mb-2.5 text-xs text-slate-600">Need access to B-READY?</p>
             <a href="{{ route('account.request.create') }}" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100">
                 Request an account
             </a>

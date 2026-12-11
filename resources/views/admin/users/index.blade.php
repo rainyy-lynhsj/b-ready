@@ -5,6 +5,7 @@
     <div class="bg-white border-b border-slate-200/80">
         <div class="w-full px-4 py-7 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
+                <a href="{{ route('admin.dashboard') }}" class="mb-2 inline-flex items-center text-xs font-semibold text-teal-800 hover:underline">&larr; Back to Dashboard</a>
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">System User Directory</h1>
                 <p class="text-sm text-slate-500 mt-1">Manage Teacher and Trainer accounts and send login credentials directly to their Gmail.</p>
             </div>
@@ -21,7 +22,9 @@
     </div>
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
-        @if (session('new_user_provisioned'))
+        @if (session('new_user_provisioned.mail_sent'))
+            <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900">Invitation Submitted</p>
+        @elseif (session('new_user_provisioned'))
             @php
                 $prov = session('new_user_provisioned');
                 $invLink = $prov['invitation_url'] ?? $prov['login_url'];
@@ -41,13 +44,13 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">
-                            ✓ DRR INVITATION LINK READY
+                            INVITATION LINK READY
                         </span>
                         <h3 class="text-base font-extrabold text-emerald-950 mt-1">
-                            Send Account Setup Link to {{ $prov['name'] }} ({{ $prov['email'] }})
+                            Account setup for {{ $prov['name'] }} ({{ $prov['email'] }})
                         </h3>
                         <p class="text-xs text-emerald-800 mt-0.5">
-                            Share this link with the teacher so they can input their credentials and activate their B-READY account:
+                            {{ $prov['mail_message'] }} You can copy the invitation link or open it in Gmail below.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">

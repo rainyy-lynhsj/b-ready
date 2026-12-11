@@ -244,29 +244,65 @@ test('teacher completing workshop assessment automatically receives approved cer
 
 test('newly provisioned teacher receives email invitation and is required to change password upon first login', function () {
     \Illuminate\Support\Facades\Mail::fake();
+    config(['mail.default' => 'smtp', 'services.brevo.api_key' => null]);
 
     $admin = User::where('email', 'adminbready@gmail.com')->firstOrFail();
 
+    $this->actingAs($admin)->get(route('admin.users.create'))
+        ->assertOk()
+        ->assertSeeInOrder(['Last name', 'First name', 'Middle name', 'Suffix'])
+        ->assertSee('Account setup')
+        ->assertDontSee('send_gmail');
+
     $response = $this->actingAs($admin)->post(route('admin.users.store'), [
-        'name' => 'Maria Clara',
+        'last_name' => 'Dela Cruz',
+        'first_name' => 'Maria Clara',
+        'middle_name' => 'Santos',
+        'suffix' => 'III',
         'email' => 'mariaclara@gmail.com',
         'password' => 'TempPassword123!',
         'role' => 'teacher',
         'is_active' => '1',
+        'send_gmail' => '0',
     ]);
 
     $response->assertRedirect(route('admin.users.index'));
     $response->assertSessionHas('new_user_provisioned');
+    $response->assertSessionHas('new_user_provisioned.mail_sent', true);
+    $this->assertAuthenticatedAs($admin);
+    $this->get(route('admin.users.index'))
+        ->assertOk()
+        ->assertSee('Invitation Submitted')
+        ->assertDontSee('Copy Invitation Link');
 
     \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\UserInvitationMail::class, function ($mail) {
-        return $mail->hasTo('mariaclara@gmail.com') && $mail->plainPassword === 'TempPassword123!';
+        $portalLoginUrl = rtrim(config('app.url'), '/') . route('login', absolute: false);
+        $html = $mail->render();
+
+        return $mail->hasTo('mariaclara@gmail.com')
+            && $mail->plainPassword === 'TempPassword123!'
+            && str_contains($html, 'href="' . $mail->loginUrl . '"')
+            && str_contains($html, 'href="' . $portalLoginUrl . '"');
     });
 
     $newTeacher = User::where('email', 'mariaclara@gmail.com')->firstOrFail();
     expect($newTeacher->must_change_password)->toBeTrue();
+    expect($newTeacher->only(['name', 'last_name', 'first_name', 'middle_name', 'middle_initial', 'suffix']))->toBe([
+        'name' => 'Maria Clara Santos Dela Cruz III',
+        'last_name' => 'Dela Cruz',
+        'first_name' => 'Maria Clara',
+        'middle_name' => 'Santos',
+        'middle_initial' => 'S',
+        'suffix' => 'III',
+    ]);
+
+    $this->get(route('invitation.accept', $newTeacher->invitation_token))->assertForbidden();
+    $this->post(route('invitation.accept.submit', $newTeacher->invitation_token))->assertForbidden();
+    $this->assertAuthenticatedAs($admin);
 
     // Teacher logs in with temporary password
     $this->post('/logout');
+    $this->get(route('invitation.accept', $newTeacher->invitation_token))->assertOk();
     $loginResponse = $this->post('/login', [
         'email' => 'mariaclara@gmail.com',
         'password' => 'TempPassword123!',
@@ -297,7 +333,7 @@ test('newly provisioned teacher receives email invitation and is required to cha
     // Now teacher can access their dashboard without redirect
     $finalDashboard = $this->actingAs($newTeacher->fresh())->get(route('teacher.dashboard'));
     $finalDashboard->assertOk();
-    $finalDashboard->assertSee('Welcome back, Maria Clara!');
+    $finalDashboard->assertSee('Welcome back, Maria Clara Santos Dela Cruz III!');
 });
 
 test('super admin can view courses oversight and single course curriculum details', function () {

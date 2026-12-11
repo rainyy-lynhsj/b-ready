@@ -82,11 +82,7 @@
                                     </span>
                                     <span class="font-semibold text-slate-900 truncate">{{ $mat->title }}</span>
                                 </div>
-                                @if ($mat->file_path)
-                                    <a href="{{ asset('storage/' . $mat->file_path) }}" target="_blank" class="text-emerald-700 hover:text-emerald-800 font-bold text-xs hover:underline shrink-0">
-                                        View Asset &rarr;
-                                    </a>
-                                @endif
+                                @include('admin.courses.material-link', ['material' => $mat, 'courseId' => $course->id])
                             </div>
                         @empty
                             <p class="text-xs text-slate-400 italic pl-1">No learning materials uploaded for this module.</p>

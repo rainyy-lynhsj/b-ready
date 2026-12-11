@@ -44,6 +44,27 @@
             </div>
         </div>
 
+        <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="text-lg font-bold text-slate-900">Workshop modules and materials</h2>
+            @forelse ($workshop->ordered_modules as $module)
+                <div class="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                    <h3 class="text-sm font-bold text-slate-900">{{ $module->title }}</h3>
+                    <ul class="mt-2 space-y-2">
+                        @forelse ($module->materials as $material)
+                            <li class="flex flex-wrap justify-between gap-2 text-sm text-slate-700">
+                                <span>{{ $material->title }}</span>
+                                @include('admin.courses.material-link', ['courseId' => $module->course_id])
+                            </li>
+                        @empty
+                            <li class="text-sm text-slate-500">No materials uploaded.</li>
+                        @endforelse
+                    </ul>
+                </div>
+            @empty
+                <p class="text-sm text-slate-500">No modules assigned to this workshop.</p>
+            @endforelse
+        </section>
+
         <!-- 2. Registered Teachers Table (Full Width) -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

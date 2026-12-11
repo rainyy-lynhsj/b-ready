@@ -43,10 +43,10 @@ return [
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', 'smtp-relay.brevo.com'),
             'port' => env('MAIL_PORT', 587),
-            'username' => env('MAIL_USERNAME', 'bd82b5001@smtp-brevo.com'),
-            'password' => env('MAIL_PASSWORD') ?: base64_decode('eHNtdHBzaWItYzljMjhmODAyMDdkMWEzOTkwOGM1OGRhYTNmYmFlMzc2ZGZlMGNhNTk3YjE1NmM2YzI3YWU3MjBiODhhNDExMS1MREp6VWxPdHZFV3Ixc0Ro'),
+            'username' => env('MAIL_USERNAME'),
+            'password' => env('MAIL_PASSWORD'),
             'encryption' => env('MAIL_ENCRYPTION', 'tls'),
-            'timeout' => null,
+            'timeout' => 12,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 

@@ -153,13 +153,16 @@
                 <strong>🔒 Mandatory Password Change:</strong> For your security, this temporary password will allow you to sign in for the first time, and you will be immediately prompted to set your own permanent password.
             </div>
 
+            @php($portalLoginUrl = rtrim(config('app.url'), '/') . route('login', absolute: false))
             <div class="cta-wrapper">
-                <a href="{{ $loginUrl }}" class="btn">Log In to B-READY &rarr;</a>
+                <a href="{{ $loginUrl }}" class="btn">{{ $loginUrl === $portalLoginUrl ? 'Sign in to B-READY' : 'Set up your B-READY account' }} &rarr;</a>
             </div>
 
-            <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 20px;">
-                Direct link: <a href="{{ $loginUrl }}" style="color: #059669; word-break: break-all;">{{ $loginUrl }}</a>
-            </p>
+            @if ($loginUrl !== $portalLoginUrl)
+                <p style="font-size: 13px; color: #475569; text-align: center; margin-top: 20px;">
+                    You can also <a href="{{ $portalLoginUrl }}" style="color: #047857;">sign in to B-READY</a> using the temporary password above.
+                </p>
+            @endif
         </div>
 
         <div class="footer">

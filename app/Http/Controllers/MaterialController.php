@@ -189,7 +189,7 @@ class MaterialController extends Controller
     public function viewFile(Request $request, $courseId, $moduleId, $materialId)
     {
         $material = $this->findTrainerMaterial($request, $courseId, $moduleId, $materialId);
-        $disk = $this->resolveMaterialDisk($material);
+        $disk = $material->storageDisk();
         abort_unless($disk, 404);
 
         return response()->file(Storage::disk($disk)->path($material->file_path));
@@ -198,7 +198,7 @@ class MaterialController extends Controller
     public function download(Request $request, $courseId, $moduleId, $materialId)
     {
         $material = $this->findTrainerMaterial($request, $courseId, $moduleId, $materialId);
-        $disk = $this->resolveMaterialDisk($material);
+        $disk = $material->storageDisk();
         abort_unless($disk, 404);
 
         return Storage::disk($disk)->download($material->file_path);
@@ -246,22 +246,5 @@ class MaterialController extends Controller
         return $workshop
             ? redirect()->route('trainer.workshops.materials.index', $workshop)
             : redirect()->route('trainer.courses.show', $course->id);
-    }
-
-    private function resolveMaterialDisk(Material $material): ?string
-    {
-        if (! $material->file_path) {
-            return null;
-        }
-
-        if (Storage::disk('local')->exists($material->file_path)) {
-            return 'local';
-        }
-
-        if (Storage::disk('public')->exists($material->file_path)) {
-            return 'public';
-        }
-
-        return null;
     }
 }

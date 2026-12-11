@@ -7,7 +7,6 @@ use App\Models\AssessmentAttempt;
 use App\Models\Certification;
 use App\Models\ClassroomImplementation;
 use App\Models\TeacherAssessmentResult;
-use App\Models\Workshop;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -24,8 +23,8 @@ class ReportController extends Controller
         $passingRate = $totalTakers > 0 ? round(($passedCount / $totalTakers) * 100, 1) : 0;
 
         $certifications = Certification::with(['teacher', 'workshop', 'approver'])->latest('certified_at')->get();
-        $implementations = ClassroomImplementation::with('teacher')->latest('conducted_at')->get();
-        $totalStudentsImpacted = $implementations->sum('attendees_count') ?: 142; // demo fallback if empty
+        $implementations = ClassroomImplementation::with(['teacher', 'workshop'])->latest('implementation_date')->get();
+        $totalStudentsImpacted = $implementations->sum('students_participated');
 
         $recentAttempts = AssessmentAttempt::with(['teacher', 'assessment.module'])
             ->latest('submitted_at')

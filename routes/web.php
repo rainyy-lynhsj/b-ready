@@ -175,6 +175,7 @@ Route::middleware(['auth', 'verified', 'role:teacher', 'trainer.password'])->pre
     Route::get('/workshops/{workshop}/modules/{module}', [LearningController::class, 'show'])->name('learning.module');
     Route::post('/workshops/{workshop}/modules/{module}/complete', [LearningController::class, 'complete'])->name('learning.module.complete');
     Route::get('/workshops/{workshop}/modules/{module}/materials/{material}', [LearningController::class, 'downloadMaterial'])->name('learning.material.download');
+    Route::get('/workshops/{workshop}/modules/{module}/materials/{material}/preview', [LearningController::class, 'previewMaterial'])->name('learning.material.preview');
     Route::post('/workshops/{workshop}/modules/{module}/materials/{material}/interact', [LearningController::class, 'interactMaterial'])->name('learning.material.interact');
 
     // Assessments & Certification
@@ -220,6 +221,7 @@ Route::middleware(['auth', 'verified', 'role:admin', 'trainer.password'])->prefi
     Route::post('/workshops/{workshop}/register-teacher', [WorkshopOversightController::class, 'registerTeacher'])->name('workshops.register-teacher');
     Route::get('/courses', [CourseOversightController::class, 'index'])->name('courses.index');
     Route::get('/courses/{course}', [CourseOversightController::class, 'show'])->name('courses.show');
+    Route::get('/courses/{course}/materials/{material}', [CourseOversightController::class, 'material'])->name('courses.materials.show');
     Route::get('/certificates', [CertificateApprovalController::class, 'index'])->name('certificates.index');
     Route::post('/certificates/{certification}/approve', [CertificateApprovalController::class, 'approve'])->name('certificates.approve');
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');

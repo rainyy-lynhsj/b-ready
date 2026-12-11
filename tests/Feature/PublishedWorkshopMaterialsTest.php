@@ -1,0 +1,102 @@
+<?php
+
+use App\Models\ClassroomImplementation;
+use App\Models\Course;
+use App\Models\User;
+use App\Models\Workshop;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+test('trainer uploads are available to admin and to a teacher enrolled in the published workshop', function () {
+    Storage::fake('local');
+    $trainer = User::factory()->create(['role' => 'trainer']);
+    $teacher = User::factory()->create();
+    $admin = User::where('email', 'adminbready@gmail.com')->firstOrFail();
+
+    $this->actingAs($trainer)->post(route('trainer.courses.store'), [
+        'title' => 'Community Preparedness',
+        'description' => 'A course for teachers',
+        'learning_objectives' => 'Review school preparedness',
+        'target_participants' => 'Teachers',
+        'estimated_duration' => 30,
+    ])->assertRedirect();
+
+    $course = Course::where('title', 'Community Preparedness')->sole();
+    $this->post(route('trainer.modules.store', $course), [
+        'title' => 'Emergency planning',
+        'description' => 'Planning practice',
+        'learning_objectives' => 'Review the plan',
+        'estimated_duration' => 30,
+        'sequence' => 1,
+        'is_required' => 1,
+    ])->assertRedirect();
+
+    $module = $course->modules()->sole();
+    foreach ([
+        ['Trainer demonstration', 'video', 'demo.mp4', 'video/mp4'],
+        ['Trainer checklist', 'pdf', 'checklist.pdf', 'application/pdf'],
+        ['Trainer slide deck', 'presentation', 'training.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+    ] as [$title, $type, $filename, $mime]) {
+        $this->post(route('trainer.materials.store', [$course, $module]), [
+            'title' => $title,
+            'type' => $type,
+            'file' => UploadedFile::fake()->create($filename, 1, $mime),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+    }
+
+    $materials = $module->materials()->get()->keyBy('type');
+    expect($materials)->toHaveCount(3);
+    $workshop = Workshop::create([
+        'course_id' => $course->id,
+        'trainer_id' => $trainer->id,
+        'title' => 'Community Preparedness Workshop',
+        'description' => 'A hands-on workshop for teachers',
+        'start_date' => now()->addDay(),
+        'end_date' => now()->addDays(2),
+        'registration_deadline' => now()->addHours(12),
+        'status' => 'draft',
+    ]);
+
+    $this->actingAs($admin)->get(route('admin.courses.show', $course))
+        ->assertOk()->assertSee('Emergency planning')->assertSee('Trainer demonstration');
+    $this->get(route('admin.workshops.show', $workshop))->assertOk()->assertSee('Trainer slide deck');
+    foreach ($materials as $material) {
+        Storage::disk('local')->assertExists($material->file_path);
+        $this->get(route('admin.courses.materials.show', [$course, $material]))->assertOk();
+    }
+
+    $this->actingAs($teacher)->get(route('teacher.workshops.index'))
+        ->assertOk()->assertDontSee($workshop->title);
+    $this->get(route('teacher.learning.material.preview', [$workshop, $module, $materials['video']]))
+        ->assertForbidden();
+    $this->get(route('admin.courses.materials.show', [$course, $materials['video']]))->assertForbidden();
+
+    $this->actingAs($trainer)->post(route('trainer.courses.publish', $course))->assertRedirect();
+    $this->post(route('trainer.workshops.publish', $workshop))->assertRedirect(route('trainer.workshops.show', $workshop));
+
+    $this->actingAs($teacher)->get(route('teacher.workshops.index'))
+        ->assertOk()->assertSee($workshop->title);
+    $this->post(route('teacher.workshops.join', $workshop))->assertRedirect();
+    $this->get(route('teacher.learning.module', [$workshop, $module]))
+        ->assertOk()->assertSee('Trainer demonstration')->assertSee('Trainer checklist')->assertSee('Trainer slide deck');
+
+    foreach (['video', 'pdf'] as $type) {
+        $this->get(route('teacher.learning.material.preview', [$workshop, $module, $materials[$type]]))->assertOk();
+    }
+    $this->get(route('teacher.learning.material.download', [$workshop, $module, $materials['presentation']]))
+        ->assertDownload('Trainer slide deck.pptx');
+
+    $this->actingAs($admin)->get(route('admin.reports.index'))
+        ->assertOk()->assertViewHas('totalStudentsImpacted', 0)->assertDontSee('142+');
+
+    ClassroomImplementation::create([
+        'teacher_id' => $teacher->id,
+        'workshop_id' => $workshop->id,
+        'classroom_package_id' => $workshop->classroomPackage()->sole()->id,
+        'implementation_date' => today(),
+        'students_participated' => 18,
+    ]);
+
+    $this->get(route('admin.reports.index'))
+        ->assertOk()->assertViewHas('totalStudentsImpacted', 18)->assertSee('18 Students');
+});

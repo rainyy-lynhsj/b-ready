@@ -5,6 +5,7 @@
     <div class="bg-white border-b border-slate-200/80">
         <div class="w-full px-4 py-7 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
+                <a href="{{ route('admin.dashboard') }}" class="mb-2 inline-flex items-center text-xs font-semibold text-teal-800 hover:underline">&larr; Back to Dashboard</a>
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">System Performance &amp; Impact Analytics</h1>
                 <p class="text-sm text-slate-500 mt-1">Cross-workshop assessment results, teacher certification throughput, and classroom drill reach.</p>
             </div>
@@ -62,8 +63,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                     </svg>
                 </div>
-                <p class="text-3xl font-black text-sky-600 mt-2">{{ $totalStudentsImpacted }}+</p>
-                <p class="text-xs text-slate-500 mt-1">Via verified classroom drills</p>
+                <p class="text-3xl font-black text-sky-600 mt-2">{{ $totalStudentsImpacted }}</p>
+                <p class="text-xs text-slate-500 mt-1">From recorded classroom drills</p>
             </a>
         </div>
 
@@ -110,13 +111,13 @@
                         <div class="py-3.5 flex items-center justify-between">
                             <div>
                                 <p class="font-bold text-slate-900 text-sm">{{ $imp->teacher?->name }}</p>
-                                <p class="text-xs text-slate-500 mt-0.5">Grade {{ $imp->grade_level }} &bull; {{ $imp->section_name }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">{{ $imp->workshop?->title }}</p>
                             </div>
                             <div class="text-right">
                                 <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-800">
-                                    {{ $imp->attendees_count }} Students
+                                    {{ $imp->students_participated }} Students
                                 </span>
-                                <p class="text-xs text-slate-400 mt-1">{{ $imp->conducted_at ? \Carbon\Carbon::parse($imp->conducted_at)->format('M d, Y') : '' }}</p>
+                                <p class="text-xs text-slate-400 mt-1">{{ $imp->implementation_date?->format('M d, Y') }}</p>
                             </div>
                         </div>
                     @empty

@@ -5,6 +5,7 @@
     <div class="bg-white border-b border-slate-200/80">
         <div class="w-full px-4 py-7 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
+                <a href="{{ route('admin.dashboard') }}" class="mb-2 inline-flex items-center text-xs font-semibold text-teal-800 hover:underline">&larr; Back to Dashboard</a>
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Platform Workshops Governance</h1>
                 <p class="text-sm text-slate-500 mt-1">Audit training cohorts, registered teachers, and linked classroom packages across all trainers.</p>
             </div>

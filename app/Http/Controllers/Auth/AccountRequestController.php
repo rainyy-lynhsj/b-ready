@@ -94,7 +94,7 @@ class AccountRequestController extends Controller
      */
     public function showAcceptForm(string $token): View
     {
-        $user = User::where('invitation_token', $token)->firstOrFail();
+        $user = $this->invitedUser($token);
 
         return view('auth.accept-invitation', compact('user', 'token'));
     }
@@ -104,7 +104,7 @@ class AccountRequestController extends Controller
      */
     public function acceptInvitation(Request $request, string $token): RedirectResponse
     {
-        $user = User::where('invitation_token', $token)->firstOrFail();
+        $user = $this->invitedUser($token);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -134,5 +134,15 @@ class AccountRequestController extends Controller
 
         return redirect($destination)
             ->with('success', "Welcome to B-READY, {$user->name}! Your account has been activated.");
+    }
+
+    private function invitedUser(string $token): User
+    {
+        $user = User::where('invitation_token', $token)->firstOrFail();
+
+        abort_if(Auth::check() && Auth::id() !== $user->id, 403,
+            'Open this invitation in a private browser window to keep your current account signed in.');
+
+        return $user;
     }
 }

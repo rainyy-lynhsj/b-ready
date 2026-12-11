@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Material;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class CourseOversightController extends Controller
@@ -14,7 +16,7 @@ class CourseOversightController extends Controller
      */
     public function index(Request $request): View
     {
-        $courses = Course::with(['trainer', 'modules.materials'])
+        $courses = Course::with('trainer')
             ->withCount(['modules', 'workshops'])
             ->latest()
             ->paginate(12);
@@ -36,5 +38,16 @@ class CourseOversightController extends Controller
         ]);
 
         return view('admin.courses.show', compact('course'));
+    }
+
+    public function material(Course $course, Material $material)
+    {
+        abort_unless($course->modules()->whereKey($material->module_id)->exists(), 404);
+        $disk = $material->storageDisk();
+        abort_unless($disk, 404);
+
+        return in_array($material->type, ['video', 'pdf', 'image'], true)
+            ? response()->file(Storage::disk($disk)->path($material->file_path))
+            : Storage::disk($disk)->download($material->file_path);
     }
 }

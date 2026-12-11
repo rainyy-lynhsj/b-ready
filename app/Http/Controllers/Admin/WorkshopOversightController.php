@@ -30,7 +30,7 @@ class WorkshopOversightController extends Controller
      */
     public function show(Workshop $workshop): View
     {
-        $workshop->load(['trainer', 'course.modules', 'teachers', 'classroomPackage.materials']);
+        $workshop->load(['trainer', 'course.modules.materials', 'modules.materials', 'teachers', 'classroomPackage.materials']);
 
         $enrolledTeacherIds = $workshop->teachers->pluck('id')->toArray();
         $availableTeachers = User::where('role', 'teacher')

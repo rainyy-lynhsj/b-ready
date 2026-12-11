@@ -13,7 +13,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
-// Invitation Link Setup routes (Accessible even if another account is currently logged in)
+// Invitation setup protects any existing session for a different account.
 Route::get('invite/accept/{token}', [AccountRequestController::class, 'showAcceptForm'])
     ->name('invitation.accept');
 Route::post('invite/accept/{token}', [AccountRequestController::class, 'acceptInvitation'])

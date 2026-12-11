@@ -243,22 +243,15 @@ class LearningController extends Controller
             abort(404, 'Material not found in this module.');
         }
 
-        $this->recordMaterialProgress($workshop, $module, $teacher->id);
-
         if ($material->external_url) {
+            $this->recordMaterialProgress($workshop, $module, $teacher->id);
             return redirect()->away($material->external_url);
         }
 
-        $materialDisk = null;
-        if ($material->file_path) {
-            if (Storage::disk('local')->exists($material->file_path)) {
-                $materialDisk = 'local';
-            } elseif (Storage::disk('public')->exists($material->file_path)) {
-                $materialDisk = 'public';
-            }
-        }
+        $materialDisk = $material->storageDisk();
 
         if ($materialDisk) {
+            $this->recordMaterialProgress($workshop, $module, $teacher->id);
             $ext = pathinfo($material->file_path, PATHINFO_EXTENSION);
             $downloadName = trim(preg_replace('/[^A-Za-z0-9_\-\. ]/', '', $material->title)) ?: 'training-material';
             if ($ext && ! str_ends_with(strtolower($downloadName), '.' . strtolower($ext))) {
@@ -274,6 +267,16 @@ class LearningController extends Controller
         );
     }
 
+    public function previewMaterial(Workshop $workshop, Module $module, Material $material)
+    {
+        Gate::authorize('view', [$module, $workshop]);
+        abort_unless($material->module_id === $module->id && in_array($material->type, ['video', 'pdf', 'image'], true), 404);
+        $disk = $material->storageDisk();
+        abort_unless($disk, 404);
+
+        return response()->file(Storage::disk($disk)->path($material->file_path));
+    }
+
     private function recordMaterialProgress(Workshop $workshop, Module $module, int $teacherId): void
     {
         $progress = ModuleProgress::firstOrNew([
@@ -281,6 +284,10 @@ class LearningController extends Controller
             'module_id' => $module->id,
             'teacher_id' => $teacherId,
         ]);
+
+        if ($progress->status === 'completed') {
+            return;
+        }
 
         $progress->user_id = $teacherId;
         $progress->progress = max(75, (int) $progress->progress);
