@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use App\Models\AssessmentAttempt;
 use App\Models\Certification;
+use App\Models\Course;
 use App\Models\ModuleProgress;
 use App\Models\Workshop;
 use App\Models\WorkshopTeacher;
@@ -23,7 +24,7 @@ class WorkshopController extends Controller
         $teacher = $request->user();
         $search = trim((string) $request->input('search', ''));
 
-        $query = Workshop::whereIn('status', ['published', 'ongoing'])
+        $query = Workshop::scheduled()->whereIn('status', ['published', 'ongoing'])
             ->with(['trainer', 'course.modules', 'modules', 'assessment']);
 
         // Search across workshop title/description, course title, and module titles/descriptions
@@ -51,6 +52,19 @@ class WorkshopController extends Controller
         }
 
         $workshops = $query->latest('start_date')->paginate(9)->withQueryString();
+        $publishedCourses = Course::published()->with('trainer')->withCount('modules')
+            ->withExists(['selfPacedWorkshop as is_registered' => fn ($workshops) => $workshops
+                ->whereHas('workshopTeachers', fn ($enrollment) => $enrollment
+                    ->where('teacher_id', $teacher->id)->whereIn('status', ['registered', 'enrolled', 'completed']))]);
+        if ($search !== '') {
+            $publishedCourses->where(fn ($courses) => $courses
+                ->where('title', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%")
+                ->orWhereHas('modules', fn ($modules) => $modules
+                    ->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")));
+        }
+        $publishedCourses = $publishedCourses->latest()->paginate(9, ['*'], 'courses_page')->withQueryString();
 
         // Fetch enrolled workshop IDs for current teacher (check workshop_teachers)
         $enrolledWorkshopIds = WorkshopTeacher::where(function ($q) use ($teacher) {
@@ -60,7 +74,7 @@ class WorkshopController extends Controller
             ->pluck('workshop_id')
             ->toArray();
 
-        return view('teacher.workshops.index', compact('workshops', 'enrolledWorkshopIds'));
+        return view('teacher.workshops.index', compact('workshops', 'enrolledWorkshopIds', 'publishedCourses'));
     }
 
     /**
@@ -73,6 +87,7 @@ class WorkshopController extends Controller
         $enrollments = WorkshopTeacher::where(function ($q) use ($teacher) {
             $q->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id);
         })
+            ->whereIn('status', ['registered', 'enrolled', 'completed'])
             ->with([
                 'workshop.trainer',
                 'workshop.course.modules',
@@ -139,17 +154,31 @@ class WorkshopController extends Controller
             }
         }
 
-        return view('teacher.workshops.my-workshops', compact('activeWorkshops', 'completedWorkshops'));
+        $availableWorkshops = empty($activeWorkshops)
+            ? Workshop::scheduled()->whereIn('status', ['published', 'ongoing'])
+                ->whereNotIn('id', $enrollments->pluck('workshop_id'))
+                ->where(fn ($query) => $query->whereNull('registration_deadline')
+                    ->orWhere('registration_deadline', '>=', now()))
+                ->orderBy('start_date')
+                ->limit(3)
+                ->get(['id', 'title', 'start_date'])
+            : collect();
+
+        return view('teacher.workshops.my-workshops', compact('activeWorkshops', 'completedWorkshops', 'availableWorkshops'));
     }
 
     /**
      * Display detailed syllabus, sequential module status, and gating for a workshop.
      * Enforces strict sequencing using each workshop's assigned module order.
      */
-    public function show(Request $request, Workshop $workshop): View
+    public function show(Request $request, Workshop $workshop): View|RedirectResponse
     {
         $teacher = $request->user();
         Gate::authorize('view', $workshop);
+
+        if ($workshop->isSelfPaced()) {
+            return redirect()->route('teacher.courses.show', $workshop->course_id);
+        }
 
         $workshop->load([
             'trainer',

@@ -13,7 +13,7 @@ class WorkshopPolicy
      */
     public function view(User $user, Workshop $workshop): bool
     {
-        if ($user->role !== 'teacher') {
+        if ($user->role !== 'teacher' || ($workshop->isSelfPaced() && ! $workshop->courseIsPublished())) {
             return false;
         }
 
@@ -32,7 +32,7 @@ class WorkshopPolicy
      */
     public function join(User $user, Workshop $workshop): bool
     {
-        if ($user->role !== 'teacher') {
+        if ($user->role !== 'teacher' || $workshop->isSelfPaced()) {
             return false;
         }
 

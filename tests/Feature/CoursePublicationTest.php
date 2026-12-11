@@ -33,7 +33,8 @@ test('new courses default to draft', function () {
         ->assertSee('value="publish"', false)
         ->assertSee('Save draft')
         ->assertSee('Publish course')
-        ->assertSeeInOrder(['Courses', 'Create a course'])
+        ->assertSee('value="8" min="1" placeholder="8"', false)
+        ->assertSeeInOrder(['Back to Courses', 'Create a course'])
         ->assertSee('Disaster Preparedness for Teachers')
         ->assertSee('A structured disaster preparedness training program')
         ->assertSee('Understand common disaster risks.');

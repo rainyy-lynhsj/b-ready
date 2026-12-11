@@ -16,7 +16,7 @@ class ModulePolicy
      */
     public function view(User $user, Module $module, Workshop $workshop): bool
     {
-        if ($user->role !== 'teacher') {
+        if ($user->role !== 'teacher' || ($workshop->isSelfPaced() && ! $workshop->courseIsPublished())) {
             return false;
         }
 

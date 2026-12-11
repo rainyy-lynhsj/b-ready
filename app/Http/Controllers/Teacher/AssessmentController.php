@@ -14,6 +14,8 @@ use App\Services\AssessmentEvaluationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AssessmentController extends Controller
@@ -21,6 +23,36 @@ class AssessmentController extends Controller
     public function __construct(
         protected AssessmentEvaluationService $evaluationService
     ) {}
+
+    public function submitCheckpoint(StoreAssessmentAttemptRequest $request, Workshop $workshop, Module $module): RedirectResponse
+    {
+        abort_unless($workshop->isSelfPaced(), 404);
+        Gate::authorize('view', [$module, $workshop]);
+        $assessment = $module->quiz()->with('questions.choices')->firstOrFail();
+        Gate::authorize('attempt', [$assessment, $workshop]);
+        $questions = $assessment->checkpointQuestions();
+        abort_if($questions->isEmpty(), 404);
+
+        $progress = $this->moduleProgress($workshop, $module, $request->user()->id);
+        $video = $module->checkpointVideo($assessment);
+        if ($video && $progress->video_checkpoint_material_id !== $video->id) {
+            throw ValidationException::withMessages(['answers' => 'Play the video to its halfway point before taking this quiz.']);
+        }
+        if (! $video && ! $progress->hasReviewed($module->checkpointMaterials())) {
+            throw ValidationException::withMessages(['answers' => 'Review the materials above the checkpoint first.']);
+        }
+
+        $answers = array_intersect_key($request->validated('answers'), array_fill_keys($questions->pluck('id')->all(), true));
+        if (count($answers) !== $questions->count()) {
+            throw ValidationException::withMessages(['answers' => 'Answer every checkpoint question before submitting.']);
+        }
+        $progress->checkpoint_answers = $answers;
+        $progress->progress = max(50, (int) $progress->progress);
+        $progress->status = 'in_progress';
+        $progress->save();
+
+        return redirect()->route('teacher.learning.module', [$workshop, $module])->withFragment('module-checkpoint');
+    }
 
     public function submitModule(
         StoreAssessmentAttemptRequest $request,
@@ -40,25 +72,43 @@ class AssessmentController extends Controller
 
         Gate::authorize('attempt', [$assessment, $workshop]);
         $assessment->load('questions.choices');
+        $answers = $request->validated('answers');
+        $progress = $this->moduleProgress($workshop, $module, $teacher->id);
+        $selfPaced = $workshop->isSelfPaced();
+        if ($selfPaced) {
+            $checkpoint = $assessment->checkpointQuestions();
+            $video = $module->checkpointVideo($assessment);
+            $requiredMaterials = $video ? collect([$video]) : $module->materials;
+            if (! $progress->hasCheckpoint($checkpoint) || ! $progress->hasReviewed($requiredMaterials)) {
+                throw ValidationException::withMessages(['answers' => $video
+                    ? 'Complete the checkpoint and finish the video before submitting the end quiz.'
+                    : 'Complete the checkpoint and review all materials before submitting the end quiz.']);
+            }
+            $answers = array_intersect_key($progress->checkpoint_answers ?? [], array_fill_keys($checkpoint->pluck('id')->all(), true)) + $answers;
+            if ($assessment->questions->isEmpty() || $assessment->questions->pluck('id')->diff(array_keys($answers))->isNotEmpty()) {
+                throw ValidationException::withMessages(['answers' => 'Answer every question before submitting.']);
+            }
+        }
 
-        $result = $this->evaluationService->evaluateAttempt(
-            $teacher,
-            $assessment,
-            $request->validated('answers'),
-            $workshop
-        );
+        $result = DB::transaction(function () use ($teacher, $assessment, $answers, $workshop, $progress, $selfPaced) {
+            $result = $this->evaluationService->evaluateAttempt($teacher, $assessment, $answers, $workshop);
+            $passed = $result['passed'];
+            $progress->progress = $passed ? 100 : max(75, (int) $progress->progress);
+            $progress->status = $passed ? 'completed' : 'in_progress';
+            $progress->completed_at = $passed ? now() : null;
+            $progress->save();
 
+            if ($selfPaced && $passed) {
+                $completed = $workshop->moduleProgress()->where('teacher_id', $teacher->id)
+                    ->where('status', 'completed')->pluck('module_id');
+                if ($workshop->ordered_modules->pluck('id')->diff($completed)->isEmpty()) {
+                    $result['certification'] = $this->evaluationService->issueCertificate($teacher, $workshop, $result['attempt']);
+                }
+            }
+
+            return $result;
+        });
         $passed = $result['passed'];
-        $progress = ModuleProgress::firstOrNew([
-            'workshop_id' => $workshop->id,
-            'module_id' => $module->id,
-            'teacher_id' => $teacher->id,
-        ]);
-        $progress->user_id = $teacher->id;
-        $progress->progress = $passed ? 100 : max(75, (int) $progress->progress);
-        $progress->status = $passed ? 'completed' : 'in_progress';
-        $progress->completed_at = $passed ? now() : null;
-        $progress->save();
 
         $resultForView = [
             'module_id' => $module->id,
@@ -72,6 +122,10 @@ class AssessmentController extends Controller
         ];
 
         if ($passed) {
+            if ($result['certification']) {
+                return redirect()->route('teacher.learning.module', [$workshop, $module])
+                    ->withFragment('module-quiz')->with('module_quiz_result', $resultForView);
+            }
             $modules = $workshop->ordered_modules->values();
             $moduleIndex = $modules->search(fn ($item) => (int) $item->id === (int) $module->id);
             $nextModule = $moduleIndex !== false ? $modules->get($moduleIndex + 1) : null;
@@ -103,9 +157,23 @@ class AssessmentController extends Controller
                 ->with('success', 'All sequential modules completed! You have unlocked the Final Examination. Pass the Final Exam below to unlock the Workshop Repository.');
         }
 
+        if ($selfPaced) {
+            return redirect()->route('teacher.learning.module', [$workshop, $module])
+                ->withFragment('module-quiz')->with('module_quiz_result', $resultForView);
+        }
+
         return redirect()
             ->route('teacher.learning.module', [$workshop, $module])
             ->with('module_quiz_result', $resultForView);
+    }
+
+    private function moduleProgress(Workshop $workshop, Module $module, int $teacherId): ModuleProgress
+    {
+        return ModuleProgress::firstOrNew([
+            'workshop_id' => $workshop->id,
+            'module_id' => $module->id,
+            'teacher_id' => $teacherId,
+        ]);
     }
 
     /**

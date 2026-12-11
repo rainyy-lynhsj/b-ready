@@ -135,7 +135,7 @@ class CourseController extends Controller
     public function show(Request $request, $id)
     {
         $course = Course::forTrainer()
-            ->with(['workshops', 'modules.materials', 'modules.quiz.questions.choices'])
+            ->with(['workshops' => fn ($query) => $query->scheduled(), 'modules.materials', 'modules.quiz.questions.choices'])
             ->findOrFail($id);
         $workshop = $this->resolveWorkshopContext($request, $course);
         $modules = $course->modules;

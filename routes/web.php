@@ -17,6 +17,7 @@ use App\Http\Controllers\Teacher\ClassroomPackageController;
 use App\Http\Controllers\Teacher\DashboardController;
 use App\Http\Controllers\Teacher\ImplementationController;
 use App\Http\Controllers\Teacher\LearningController;
+use App\Http\Controllers\Teacher\PublishedCourseController;
 use App\Http\Controllers\Teacher\ReportController;
 use App\Http\Controllers\Teacher\WorkshopController;
 use App\Http\Controllers\Trainer\CertificateApprovalController;
@@ -165,6 +166,9 @@ Route::middleware(['auth', 'verified', 'role:teacher', 'trainer.password'])->pre
 
     // Workshop Discovery & Registration
     Route::get('/workshops', [WorkshopController::class, 'index'])->name('workshops.index');
+    Route::get('/courses/{course}', [PublishedCourseController::class, 'show'])->name('courses.show');
+    Route::post('/courses/{course}/register', [PublishedCourseController::class, 'register'])->name('courses.register');
+    Route::get('/courses/{course}/materials/{material}', [PublishedCourseController::class, 'material'])->name('courses.materials.show');
     Route::get('/my-workshops', [WorkshopController::class, 'myWorkshops'])->name('workshops.my');
     Route::get('/workshops/{workshop}', [WorkshopController::class, 'show'])->name('workshops.show');
     Route::post('/workshops/{workshop}/join', [WorkshopController::class, 'join'])->name('workshops.join');
@@ -180,6 +184,7 @@ Route::middleware(['auth', 'verified', 'role:teacher', 'trainer.password'])->pre
 
     // Assessments & Certification
     Route::post('/workshops/{workshop}/modules/{module}/assessment', [AssessmentController::class, 'submitModule'])->name('learning.module.assessment.submit');
+    Route::post('/workshops/{workshop}/modules/{module}/checkpoint', [AssessmentController::class, 'submitCheckpoint'])->name('learning.module.checkpoint.submit');
     Route::get('/workshops/{workshop}/final-exam', [AssessmentController::class, 'showFinalExam'])->name('assessments.final');
     Route::post('/workshops/{workshop}/final-exam', [AssessmentController::class, 'submitFinalExam'])->name('assessments.final.submit');
     Route::get('/workshops/{workshop}/assessment/attempts/{attempt}', [AssessmentController::class, 'result'])->name('assessments.result');

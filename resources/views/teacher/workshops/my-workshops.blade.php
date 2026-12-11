@@ -9,7 +9,7 @@
                     My Workshops
                 </h1>
                 <p class="text-slate-500 text-sm mt-1">
-                    Track your active DRR workshops, complete sequential modules, and access earned certifications.
+                    Resume your registered courses and workshops.
                 </p>
             </div>
         </div>
@@ -40,11 +40,24 @@
         <!-- Tab 1: In Progress Workshops -->
         <div x-show="activeTab === 'active'">
             @if (empty($activeWorkshops))
-                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
-                    <h3 class="text-base font-bold text-slate-900">No active workshops in progress</h3>
-                    <p class="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
-                        You have finished your active workshops or haven't joined one yet.
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <h3 class="text-base font-bold text-slate-900">You have no active enrollments</h3>
+                    <p class="mt-1 text-sm leading-6 text-slate-600">
+                        Register for a course under <a href="{{ route('teacher.workshops.index') }}#published-courses" class="font-semibold text-teal-800 underline">Published Courses</a>, or enroll in a scheduled workshop.
                     </p>
+                    @if ($availableWorkshops->isNotEmpty())
+                        <h4 class="mt-5 text-sm font-bold text-slate-900">Open for enrollment</h4>
+                        <ul class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                            @foreach ($availableWorkshops as $workshop)
+                                <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                                    <span>{{ $workshop->title }}</span>
+                                    <a href="{{ route('teacher.workshops.show', $workshop) }}" class="font-semibold text-emerald-700 hover:underline">View &amp; enroll</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="mt-3 text-sm font-semibold text-slate-700">No new workshops are open for enrollment right now.</p>
+                    @endif
                     <a href="{{ route('teacher.workshops.index') }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-xs transition">
                         Discover Workshops
                     </a>

@@ -275,7 +275,7 @@
                     <label class="flex items-center gap-2.5 text-sm font-semibold text-slate-800 cursor-pointer">
                         <input type="checkbox" name="is_published" value="1" {{ old('is_published', $quiz->is_published) ? 'checked' : '' }}
                             class="rounded border-slate-300 text-emerald-600 shadow-xs focus:ring-emerald-500">
-                        Publish quiz (required before publishing the course)
+                        Publish quiz so registered teachers can take it
                     </label>
 
                     <div class="flex flex-wrap items-center gap-3">

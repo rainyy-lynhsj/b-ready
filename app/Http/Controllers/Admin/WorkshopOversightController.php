@@ -17,7 +17,7 @@ class WorkshopOversightController extends Controller
      */
     public function index(Request $request): View
     {
-        $workshops = Workshop::with(['trainer', 'course', 'teachers', 'classroomPackage'])
+        $workshops = Workshop::scheduled()->with(['trainer', 'course', 'teachers', 'classroomPackage'])
             ->withCount(['teachers', 'workshopModules'])
             ->latest()
             ->paginate(12);

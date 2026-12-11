@@ -19,7 +19,7 @@ class WorkshopController extends Controller
 {
     public function index(): View
     {
-        $workshops = Workshop::forTrainer()
+        $workshops = Workshop::forTrainer()->scheduled()
             ->with('course')
             ->withCount('workshopTeachers')
             ->latest('start_date')
@@ -366,6 +366,7 @@ class WorkshopController extends Controller
 
     private function authorizeTrainer(Workshop $workshop): void
     {
+        abort_if($workshop->isSelfPaced(), 404);
         $accessibleIds = auth()->user() ? auth()->user()->accessibleTrainerIds() : [(int) auth()->id()];
         abort_unless(in_array((int) $workshop->trainer_id, $accessibleIds, true), 404);
     }

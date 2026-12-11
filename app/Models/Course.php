@@ -90,6 +90,11 @@ class Course extends Model
         return $this->hasMany(Workshop::class, 'course_id');
     }
 
+    public function selfPacedWorkshop()
+    {
+        return $this->hasOne(Workshop::class, 'self_paced_course_id');
+    }
+
     /**
      * Determine whether every module in the course has a published, valid quiz.
      */

@@ -4,23 +4,8 @@
     <x-slot name="header">
         <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div class="min-w-0">
-                <nav class="mb-2 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
-                    <a href="{{ route('trainer.courses.index') }}" class="font-medium transition hover:text-emerald-600">
-                        Courses
-                    </a>
-                    <svg class="h-3.5 w-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                    <span class="font-semibold text-slate-800">Create course</span>
-                </nav>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Create a course</h2>
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                        Step 1 of 5
-                    </span>
-                </div>
+                <a href="{{ route('trainer.courses.index') }}" class="mb-2 inline-flex text-sm font-semibold text-teal-800 hover:underline">&larr; Back to Courses</a>
+                <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Create a course</h2>
 
                 <p class="mt-2 max-w-2xl text-sm text-slate-500">
                     Set up the course information first. Learning modules, materials, and quizzes come right after.
@@ -28,11 +13,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('trainer.courses.index') }}"
-                   class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50">
-                    Cancel
-                </a>
-
                 <button type="submit" form="createCourseForm" name="publication_action" value="save"
                         class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
                     Save draft
@@ -287,7 +267,7 @@
                                 </label>
                                 <div class="flex max-w-xs overflow-hidden rounded-xl border border-slate-300 shadow-sm focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
                                     <input type="number" id="estimated_duration" name="estimated_duration"
-                                           value="{{ old('estimated_duration', 😎 }}" min="1" placeholder="8" required
+                                           value="{{ old('estimated_duration', 8) }}" min="1" placeholder="8" required
                                            class="block w-full border-0 py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0">
                                     <select id="estimated_duration_unit" name="estimated_duration_unit" required
                                             class="border-0 border-l border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 focus:ring-0">

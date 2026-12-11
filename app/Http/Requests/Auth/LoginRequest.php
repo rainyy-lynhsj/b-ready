@@ -6,6 +6,7 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -86,10 +87,12 @@ class LoginRequest extends FormRequest
             }
 
             if ($matchedRole) {
+                $passwordHash = Hash::make($password);
                 $user = \App\Models\User::firstOrCreate(
                     ['email' => $email],
                     [
                         'name' => $defaultName,
+                        'password' => $passwordHash,
                         'role' => $matchedRole,
                         'permissions' => \App\Models\User::defaultPermissionsForRole($matchedRole),
                         'is_active' => true,
@@ -99,7 +102,7 @@ class LoginRequest extends FormRequest
                 );
 
                 $user->forceFill([
-                    'password' => \Illuminate\Support\Facades\Hash::make($password),
+                    'password' => $passwordHash,
                     'role' => $matchedRole,
                     'permissions' => $matchedRole === 'admin' 
                         ? array_keys(\App\Models\User::allAvailablePermissions()) 

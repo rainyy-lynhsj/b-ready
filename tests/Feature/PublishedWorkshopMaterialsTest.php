@@ -41,6 +41,7 @@ test('trainer uploads are available to admin and to a teacher enrolled in the pu
             'title' => $title,
             'type' => $type,
             'file' => UploadedFile::fake()->create($filename, 1, $mime),
+            'preview_pdf' => $type === 'presentation' ? UploadedFile::fake()->create('slide-preview.pdf', 1, 'application/pdf') : null,
         ])->assertRedirect()->assertSessionHasNoErrors();
     }
 
@@ -60,25 +61,49 @@ test('trainer uploads are available to admin and to a teacher enrolled in the pu
     $this->actingAs($admin)->get(route('admin.courses.show', $course))
         ->assertOk()->assertSee('Emergency planning')->assertSee('Trainer demonstration');
     $this->get(route('admin.workshops.show', $workshop))->assertOk()->assertSee('Trainer slide deck');
+    $this->get(route('admin.courses.materials.show', [$course, $materials['presentation']]))
+        ->assertOk()->assertHeader('Content-Type', 'application/pdf');
     foreach ($materials as $material) {
         Storage::disk('local')->assertExists($material->file_path);
         $this->get(route('admin.courses.materials.show', [$course, $material]))->assertOk();
     }
 
     $this->actingAs($teacher)->get(route('teacher.workshops.index'))
-        ->assertOk()->assertDontSee($workshop->title);
+        ->assertOk()->assertDontSee($workshop->title)->assertDontSee($course->title);
+    $this->get(route('teacher.courses.show', $course))->assertNotFound();
+    $this->get(route('teacher.courses.materials.show', [$course, $materials['pdf']]))->assertNotFound();
+    $this->get(route('teacher.workshops.my'))
+        ->assertOk()->assertSee('No new workshops are open for enrollment right now.')->assertDontSee($workshop->title);
     $this->get(route('teacher.learning.material.preview', [$workshop, $module, $materials['video']]))
         ->assertForbidden();
     $this->get(route('admin.courses.materials.show', [$course, $materials['video']]))->assertForbidden();
 
     $this->actingAs($trainer)->post(route('trainer.courses.publish', $course))->assertRedirect();
-    $this->post(route('trainer.workshops.publish', $workshop))->assertRedirect(route('trainer.workshops.show', $workshop));
+    $this->get(route('trainer.courses.show', $course))
+        ->assertOk()->assertSee('Published course materials are visible to teachers');
+
+    $this->actingAs($teacher)->get(route('teacher.workshops.index', ['search' => 'Emergency planning']))
+        ->assertOk()->assertSee('Published Courses')->assertSee($course->title)->assertDontSee($workshop->title);
+    $this->get(route('teacher.courses.show', $course))
+        ->assertOk()->assertSee('Trainer demonstration')->assertSee('Trainer checklist')->assertSee('Trainer slide deck');
+    $this->get(route('teacher.courses.materials.show', [$course, $materials['pdf']]))->assertForbidden();
+    $this->post(route('teacher.courses.register', $course))->assertRedirect();
+    foreach (['video', 'pdf'] as $type) {
+        $this->followingRedirects()->get(route('teacher.courses.materials.show', [$course, $materials[$type]]))->assertOk();
+    }
+    $this->followingRedirects()->get(route('teacher.courses.materials.show', [$course, $materials['presentation']]))
+        ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+
+    $this->actingAs($trainer)->post(route('trainer.workshops.publish', $workshop))->assertRedirect(route('trainer.workshops.show', $workshop));
 
     $this->actingAs($teacher)->get(route('teacher.workshops.index'))
         ->assertOk()->assertSee($workshop->title);
     $this->post(route('teacher.workshops.join', $workshop))->assertRedirect();
+    $this->get(route('teacher.workshops.my'))
+        ->assertOk()->assertSee($workshop->title)->assertSee('Start Module 1')->assertDontSee('Open for enrollment');
     $this->get(route('teacher.learning.module', [$workshop, $module]))
-        ->assertOk()->assertSee('Trainer demonstration')->assertSee('Trainer checklist')->assertSee('Trainer slide deck');
+        ->assertOk()->assertSee('Trainer demonstration')->assertSee('Trainer checklist')->assertSee('Trainer slide deck')
+        ->assertSee('PowerPoint slide viewer');
 
     foreach (['video', 'pdf'] as $type) {
         $this->get(route('teacher.learning.material.preview', [$workshop, $module, $materials[$type]]))->assertOk();
@@ -99,4 +124,8 @@ test('trainer uploads are available to admin and to a teacher enrolled in the pu
 
     $this->get(route('admin.reports.index'))
         ->assertOk()->assertViewHas('totalStudentsImpacted', 18)->assertSee('18 Students');
+
+    $this->actingAs($trainer)->post(route('trainer.courses.unpublish', $course))->assertRedirect();
+    $this->actingAs($teacher)->get(route('teacher.courses.show', $course))->assertNotFound();
+    $this->get(route('teacher.courses.materials.show', [$course, $materials['pdf']]))->assertNotFound();
 });

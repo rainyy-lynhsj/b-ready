@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class Module extends Model
 {
@@ -34,6 +35,20 @@ class Module extends Model
     {
         return $this->hasMany(Material::class, 'module_id')
             ->orderBy('id');
+    }
+
+    public function checkpointMaterials(): Collection
+    {
+        return $this->materials->take((int) ceil($this->materials->count() / 2));
+    }
+
+    public function checkpointVideo(?Assessment $assessment): ?Material
+    {
+        if (! $assessment?->is_published || $assessment->checkpointQuestions()->isEmpty()) {
+            return null;
+        }
+
+        return $this->materials->first(fn (Material $material) => $material->type === 'video' && $material->file_path);
     }
 
     public function assessments()

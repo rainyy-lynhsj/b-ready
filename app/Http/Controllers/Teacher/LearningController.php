@@ -10,6 +10,7 @@ use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\Workshop;
 use App\Models\WorkshopTeacher;
+use App\Services\AssessmentEvaluationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,7 +23,7 @@ class LearningController extends Controller
      * Display the sequential module viewer with material preview and accordion list.
      * Enforces Strict Sequencing Rule: If Module N-1 status != 'completed', mark Module N as Locked.
      */
-    public function show(Request $request, Workshop $workshop, Module $module): View|RedirectResponse
+    public function show(Request $request, Workshop $workshop, Module $module, AssessmentEvaluationService $evaluationService): View|RedirectResponse
     {
         $teacher = $request->user();
         $assessment = $module->quiz
@@ -129,6 +130,8 @@ class LearningController extends Controller
         $totalCompleted = count(array_intersect($allModules->where('is_required', true)->pluck('id')->toArray(), $completedModuleIds));
         $allCompleted = $totalRequired > 0 && $totalCompleted >= $totalRequired;
         $questions = collect();
+        $checkpointQuestions = collect();
+        $checkpointScore = null;
         $latestQuizAttempt = null;
         $quizAttemptsLeft = 0;
         $canAttemptQuiz = false;
@@ -160,10 +163,20 @@ class LearningController extends Controller
                     ->with(['choices' => fn ($query) => $query->inRandomOrder()])
                     ->orderBy('sequence')
                     ->get();
+
+                if ($workshop->isSelfPaced()) {
+                    $assessment->setRelation('questions', $questions);
+                    $checkpointQuestions = $assessment->checkpointQuestions();
+                    $questions = $questions->slice($checkpointQuestions->count())->values();
+                    if ($checkpointQuestions->isNotEmpty() && $currentProgress->hasCheckpoint($checkpointQuestions)) {
+                        $checkpointScore = $evaluationService->gradeQuestions($checkpointQuestions, $currentProgress->checkpoint_answers)['percentage'];
+                    }
+                }
             }
         }
 
         $quizResult = $request->session()->get('module_quiz_result');
+        $checkpointVideo = $workshop->isSelfPaced() ? $module->checkpointVideo($assessment) : null;
         $hasCertification = Certification::where('workshop_id', $workshop->id)
             ->where(function ($query) use ($teacher) {
                 $query->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id);
@@ -184,6 +197,9 @@ class LearningController extends Controller
             'allCompleted',
             'assessment',
             'questions',
+            'checkpointQuestions',
+            'checkpointScore',
+            'checkpointVideo',
             'latestQuizAttempt',
             'quizAttemptsLeft',
             'canAttemptQuiz',
@@ -218,7 +234,28 @@ class LearningController extends Controller
             abort(404, 'Material not found in this module.');
         }
 
-        $this->recordMaterialProgress($workshop, $module, $teacher->id);
+        $phase = $request->validate(['phase' => ['nullable', 'in:halfway,ended']])['phase'] ?? null;
+        $assessment = $workshop->isSelfPaced() && $material->type === 'video' ? $module->quiz : null;
+        $isCheckpointVideo = $module->checkpointVideo($assessment)?->id === $material->id;
+        if ($isCheckpointVideo) {
+            $progress = ModuleProgress::firstOrCreate([
+                'workshop_id' => $workshop->id,
+                'module_id' => $module->id,
+                'teacher_id' => $teacher->id,
+            ], ['progress' => 25, 'status' => 'in_progress', 'started_at' => now()]);
+
+            if ($phase === 'halfway') {
+                $progress->update(['video_checkpoint_material_id' => $material->id]);
+
+                return response()->json(['success' => true]);
+            }
+
+            abort_unless($phase === 'ended' && $progress->video_checkpoint_material_id === $material->id
+                && $progress->hasCheckpoint($assessment->checkpointQuestions()), 422,
+                'Complete the video checkpoint and finish the video before taking the end quiz.');
+        }
+
+        $this->recordMaterialProgress($workshop, $module, $teacher->id, $material->id, $isCheckpointVideo);
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -244,21 +281,17 @@ class LearningController extends Controller
         }
 
         if ($material->external_url) {
-            $this->recordMaterialProgress($workshop, $module, $teacher->id);
+            $this->recordMaterialProgress($workshop, $module, $teacher->id, $material->id);
             return redirect()->away($material->external_url);
         }
 
         $materialDisk = $material->storageDisk();
 
         if ($materialDisk) {
-            $this->recordMaterialProgress($workshop, $module, $teacher->id);
-            $ext = pathinfo($material->file_path, PATHINFO_EXTENSION);
-            $downloadName = trim(preg_replace('/[^A-Za-z0-9_\-\. ]/', '', $material->title)) ?: 'training-material';
-            if ($ext && ! str_ends_with(strtolower($downloadName), '.' . strtolower($ext))) {
-                $downloadName .= '.' . $ext;
+            if (! $workshop->isSelfPaced() || $material->type !== 'video' || $module->checkpointVideo($module->quiz)?->id !== $material->id) {
+                $this->recordMaterialProgress($workshop, $module, $teacher->id, $material->id);
             }
-
-            return Storage::disk($materialDisk)->download($material->file_path, $downloadName);
+            return Storage::disk($materialDisk)->download($material->file_path, $material->downloadName());
         }
 
         return back()->with(
@@ -270,14 +303,19 @@ class LearningController extends Controller
     public function previewMaterial(Workshop $workshop, Module $module, Material $material)
     {
         Gate::authorize('view', [$module, $workshop]);
-        abort_unless($material->module_id === $module->id && in_array($material->type, ['video', 'pdf', 'image'], true), 404);
+        abort_unless($material->module_id === $module->id, 404);
+        if ($preview = $material->presentationPreviewPath()) {
+            return response()->file(Storage::disk('local')->path($preview), ['Content-Type' => 'application/pdf']);
+        }
+
+        abort_unless(in_array($material->type, ['video', 'pdf', 'image'], true), 404);
         $disk = $material->storageDisk();
         abort_unless($disk, 404);
 
         return response()->file(Storage::disk($disk)->path($material->file_path));
     }
 
-    private function recordMaterialProgress(Workshop $workshop, Module $module, int $teacherId): void
+    private function recordMaterialProgress(Workshop $workshop, Module $module, int $teacherId, int $materialId, bool $finishedCheckpointVideo = false): void
     {
         $progress = ModuleProgress::firstOrNew([
             'workshop_id' => $workshop->id,
@@ -290,7 +328,11 @@ class LearningController extends Controller
         }
 
         $progress->user_id = $teacherId;
-        $progress->progress = max(75, (int) $progress->progress);
+        if ($workshop->isSelfPaced()) {
+            $progress->reviewed_material_ids = array_values(array_unique([...($progress->reviewed_material_ids ?? []), $materialId]));
+        }
+        $stage = ! $workshop->isSelfPaced() || $finishedCheckpointVideo || $progress->hasReviewed($module->materials) ? 75 : 25;
+        $progress->progress = max($stage, (int) $progress->progress);
         $progress->status = 'in_progress';
         $progress->completed_at = null;
         $progress->save();

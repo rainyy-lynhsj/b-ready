@@ -128,7 +128,7 @@ class DashboardController extends Controller
             ->get();
 
         // Available upcoming published workshops (not yet enrolled & registration deadline open)
-        $availableWorkshops = Workshop::whereIn('status', ['published', 'ongoing'])
+        $availableWorkshops = Workshop::scheduled()->whereIn('status', ['published', 'ongoing'])
             ->whereNotIn('id', $enrolledWorkshopIds)
             ->where(function ($q) {
                 $q->whereNull('registration_deadline')

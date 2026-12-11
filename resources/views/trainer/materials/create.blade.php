@@ -74,7 +74,7 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('trainer.materials.store', [$course->id, $module->id]) }}" enctype="multipart/form-data" class="space-y-6" x-data="{ fileName: '' }">
+                    <form method="POST" action="{{ route('trainer.materials.store', [$course->id, $module->id]) }}" enctype="multipart/form-data" class="space-y-6" x-data="{ fileName: '', materialType: @js(old('type', '')) }">
                         @csrf
                         @if ($workshop)
                             <input type="hidden" name="workshop_id" value="{{ $workshop->id }}">
@@ -117,6 +117,7 @@
                                     <select
                                         id="type"
                                         name="type"
+                                        x-model="materialType"
                                         required
                                         class="block w-full rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 transition"
                                     >
@@ -182,6 +183,8 @@
                                     >
                                 </label>
                             </div>
+
+                            @include('trainer.materials._presentation-preview')
 
                             <div class="relative flex py-1 items-center">
                                 <div class="flex-grow border-t border-slate-200"></div>

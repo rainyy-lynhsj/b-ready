@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $trainerIds = array_map('intval', $user->accessibleTrainerIds());
-            $workshops = Workshop::forTrainer($user)
+            $workshops = Workshop::forTrainer($user)->scheduled()
                 ->with([
                     'course.modules.course',
                     'course.modules.materials',

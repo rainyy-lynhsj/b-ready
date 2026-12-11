@@ -9,7 +9,7 @@
                     Discover Workshops
                 </h1>
                 <p class="text-slate-500 text-sm mt-1">
-                    Browse published DRR workshops and search training modules published by accredited trainers.
+                    Open published course materials or enroll in a scheduled workshop.
                 </p>
             </div>
         </div>
@@ -20,8 +20,7 @@
         <!-- Search & Filter Card -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="w-full sm:w-auto">
-                <h2 class="text-base font-bold text-slate-900">Available Workshops</h2>
-                <p class="text-xs text-slate-500">Browse published workshops and modules from Disaster Risk Reduction trainers.</p>
+                <h2 class="text-base font-bold text-slate-900">Find courses and workshops</h2>
             </div>
 
             <form method="GET" action="{{ route('teacher.workshops.index') }}" class="w-full sm:w-96 flex items-center gap-2">
@@ -48,12 +47,40 @@
             </form>
         </div>
 
-        <!-- Workshops Grid -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="published-courses">
+            <h2 id="published-courses" class="text-lg font-bold text-slate-900">Published Courses</h2>
+            <p class="mt-1 text-sm text-slate-600">Register to start learning at your own pace.</p>
+            <div class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                @forelse ($publishedCourses as $course)
+                    <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <h3 class="break-words text-sm font-bold text-slate-900">
+                            <a href="{{ route('teacher.courses.show', $course) }}" class="hover:text-teal-800 hover:underline">{{ $course->title }}</a>
+                        </h3>
+                        <p class="mt-1 text-xs text-slate-600">{{ $course->trainer?->name ?? 'Trainer' }} &middot; {{ $course->modules_count }} {{ Str::plural('module', $course->modules_count) }}</p>
+                        @if ($course->modules_count)
+                            <form action="{{ route('teacher.courses.register', $course) }}" method="POST" class="mt-4">
+                                @csrf
+                                <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                                    {{ $course->is_registered ? 'Continue course' : 'Register' }}
+                                </button>
+                            </form>
+                        @endif
+                    </article>
+                @empty
+                    <p class="text-sm text-slate-500">{{ request('search') ? 'No published courses match your search.' : 'No courses have been published yet.' }}</p>
+                @endforelse
+            </div>
+            @if ($publishedCourses->hasPages())
+                <div class="mt-4">{{ $publishedCourses->links() }}</div>
+            @endif
+        </section>
+
+        <h2 class="text-lg font-bold text-slate-900">Available Workshops</h2>
         @if ($workshops->isEmpty())
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
                 <h3 class="text-base font-bold text-slate-900">No published workshops found</h3>
                 <p class="mt-1 text-xs text-slate-500 max-w-md mx-auto">
-                    {{ request('search') ? 'No workshops or modules matched your search keyword. Try another term.' : 'There are currently no active published workshops available for registration.' }}
+                    {{ request('search') ? 'No workshops or modules matched your search keyword. Try another term.' : 'There are currently no scheduled workshops open for enrollment.' }}
                 </p>
                 @if (request('search'))
                     <a href="{{ route('teacher.workshops.index') }}" class="mt-4 inline-flex items-center px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">

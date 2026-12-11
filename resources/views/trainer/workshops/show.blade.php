@@ -412,12 +412,12 @@
                     @elseif ($canPublish)
                         <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
                             <p class="font-bold">Ready to Publish!</p>
-                            <p class="mt-1">The attached course and all module quizzes are published. Click <strong>Publish Workshop Now</strong> below to go live.</p>
+                            <p class="mt-1">This workshop has learning modules. Click <strong>Publish Workshop Now</strong> to show it in Discover Workshops so teachers can enroll.</p>
                         </div>
                     @else
                         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
                             <p class="font-bold">Draft — Course Incomplete</p>
-                            <p class="mt-1">Publish the attached course and ensure every module has a published quiz before publishing this workshop.</p>
+                            <p class="mt-1">Attach a course with at least one learning module before publishing this workshop.</p>
                         </div>
                     @endif
 

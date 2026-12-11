@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -35,6 +36,24 @@ test('trainer login goes directly to trainer dashboard', function () {
         'password' => 'password',
     ])->assertRedirect(route('trainer.dashboard', absolute: false));
 });
+
+test('a missing demo account can sign in on a fresh database', function (string $role, string $email) {
+    $this->assertDatabaseMissing('users', ['email' => $email]);
+
+    $this->post('/login', [
+        'email' => $email,
+        'password' => 'password',
+    ])->assertRedirect(route("{$role}.dashboard", absolute: false));
+
+    $user = User::where('email', $email)->sole();
+    expect($user->role)->toBe($role);
+    expect(Hash::check('password', $user->password))->toBeTrue();
+    $this->assertAuthenticatedAs($user);
+    $this->get(route("{$role}.dashboard"))->assertOk();
+})->with([
+    'trainer' => ['trainer', 'trainer@example.com'],
+    'teacher' => ['teacher', 'teacher@example.com'],
+]);
 
 test('homepage sends authenticated users to the dashboard for their role', function () {
     $teacher = User::factory()->create(['role' => 'teacher']);

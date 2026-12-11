@@ -6,13 +6,11 @@ use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AssessmentAttempt;
 use App\Models\Certification;
-use App\Models\ModuleProgress;
 use App\Models\User;
 use App\Models\Workshop;
 use App\Models\WorkshopTeacher;
-use App\Notifications\CertificatePendingApproval;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -38,8 +36,7 @@ class AssessmentEvaluationService
             throw new InvalidArgumentException('A workshop is required to evaluate a module quiz.');
         }
 
-        $certificateCreated = false;
-        $result = DB::transaction(function () use ($teacher, $assessment, $submittedAnswers, $workshop, &$certificateCreated) {
+        return DB::transaction(function () use ($teacher, $assessment, $submittedAnswers, $workshop) {
             // Count existing attempts for this teacher and assessment
             $attemptCount = AssessmentAttempt::where('assessment_id', $assessment->id)
                 ->where('workshop_id', $workshop->id)
@@ -64,64 +61,10 @@ class AssessmentEvaluationService
                 throw new InvalidArgumentException('This assessment has already been passed.');
             }
 
-            // Load assessment questions and choices
             $questions = $assessment->questions()->with('choices')->get();
-            $totalQuestions = $questions->count();
-
-            $totalPoints = 0;
-            $earnedPoints = 0;
-            $correctAnswersCount = 0;
-            $answersData = [];
-
-            foreach ($questions as $question) {
-                $totalPoints += (float) $question->points;
-                $submittedAnswer = trim((string) ($submittedAnswers[$question->id] ?? ''));
-                $isCorrect = false;
-                $pointsEarned = 0;
-                $choiceId = null;
-                $answerText = null;
-
-                if ($question->question_type === 'fill_blank') {
-                    $answerText = $submittedAnswer;
-                    $normalizedAnswer = $this->normalizeAnswer($submittedAnswer);
-                    $isCorrect = $normalizedAnswer !== ''
-                        && $question->choices
-                            ->where('is_correct', true)
-                            ->contains(fn ($choice) => $this->normalizeAnswer($choice->choice_text) === $normalizedAnswer);
-                } elseif (ctype_digit($submittedAnswer)) {
-                    $selectedChoice = $question->choices->first(
-                        fn ($choice) => (int) $choice->id === (int) $submittedAnswer
-                    );
-                    if ($selectedChoice) {
-                        $choiceId = $selectedChoice->id;
-                        $answerText = $selectedChoice->choice_text;
-                        $isCorrect = $selectedChoice->is_correct;
-                    }
-                }
-
-                if ($isCorrect) {
-                    $pointsEarned = (float) $question->points;
-                    $earnedPoints += $pointsEarned;
-                    $correctAnswersCount++;
-                }
-
-                $answersData[] = [
-                    'question_id' => $question->id,
-                    'choice_id' => $choiceId,
-                    'answer_text' => $answerText,
-                    'is_correct' => $isCorrect,
-                    'points_earned' => $pointsEarned,
-                ];
-            }
-
-            // Zero Manual Input Rule: Compute percentage score ((Correct / Total) * 100) or ((Earned / TotalPoints) * 100)
-            if ($totalPoints > 0) {
-                $percentage = round(($earnedPoints / $totalPoints) * 100, 2);
-            } elseif ($totalQuestions > 0) {
-                $percentage = round(($correctAnswersCount / $totalQuestions) * 100, 2);
-            } else {
-                $percentage = 0.00;
-            }
+            ['totalPoints' => $totalPoints, 'earnedPoints' => $earnedPoints, 'percentage' => $percentage,
+                'correctAnswersCount' => $correctAnswersCount, 'totalQuestions' => $totalQuestions,
+                'answersData' => $answersData] = $this->gradeQuestions($questions, $submittedAnswers);
 
             $passed = $percentage >= $assessment->passing_score;
             $result = $passed ? 'passed' : 'failed';
@@ -157,54 +100,9 @@ class AssessmentEvaluationService
                 );
             }
 
-            $certification = null;
-
-            if ($passed) {
-                $shouldIssueCertification = true;
-
-                // Module quizzes only unlock the next module; final certification is issued when passing the workshop Final Exam (module_id === null)
-                if ($assessment->module_id) {
-                    $shouldIssueCertification = false;
-                }
-
-                if ($shouldIssueCertification) {
-                    $certification = Certification::where(function ($q) use ($teacher) {
-                        $q->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id);
-                    })
-                        ->where('workshop_id', $workshop->id)
-                        ->first();
-
-                    if (! $certification) {
-                        $certNumber = 'BRD-'.date('Y').'-'.strtoupper(Str::random(8));
-
-                        $certification = Certification::create([
-                            'teacher_id' => $teacher->id,
-                            'workshop_id' => $workshop->id,
-                            'assessment_attempt_id' => $attempt->id,
-                            'certificate_number' => $certNumber,
-                            'badge_name' => 'DRR Certified Teacher',
-                            'certificate_file' => null,
-                            'certified_at' => now(),
-                            'status' => 'approved',
-                            'approved_by' => $workshop->trainer_id ?? $assessment->trainer_id,
-                            'approved_at' => now(),
-                        ]);
-                        $certificateCreated = true;
-                    } elseif ($certification->status !== 'approved') {
-                        $certification->update([
-                            'status' => 'approved',
-                            'approved_by' => $workshop->trainer_id ?? $assessment->trainer_id,
-                            'approved_at' => now(),
-                        ]);
-                    }
-
-                    WorkshopTeacher::where('workshop_id', $workshop->id)
-                        ->where(function ($q) use ($teacher) {
-                            $q->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id);
-                        })
-                        ->update(['status' => 'completed']);
-                }
-            }
+            $certification = $passed && ! $assessment->module_id
+                ? $this->issueCertificate($teacher, $workshop, $attempt)
+                : null;
 
             return [
                 'attempt' => $attempt,
@@ -218,16 +116,99 @@ class AssessmentEvaluationService
                 'remaining_attempts' => $remainingAttempts,
             ];
         });
+    }
 
-        if ($certificateCreated && $result['certification'] && $result['certification']->status === 'pending') {
-            $recipients = User::whereIn('role', ['trainer', 'admin'])->get();
-            Notification::send(
-                $recipients,
-                new CertificatePendingApproval($result['certification']->load(['teacher', 'workshop']))
-            );
+    public function gradeQuestions(Collection $questions, array $submittedAnswers): array
+    {
+        $totalQuestions = $questions->count();
+
+        $totalPoints = 0;
+        $earnedPoints = 0;
+        $correctAnswersCount = 0;
+        $answersData = [];
+
+        foreach ($questions as $question) {
+            $totalPoints += (float) $question->points;
+            $submittedAnswer = trim((string) ($submittedAnswers[$question->id] ?? ''));
+            $isCorrect = false;
+            $pointsEarned = 0;
+            $choiceId = null;
+            $answerText = null;
+
+            if ($question->question_type === 'fill_blank') {
+                $answerText = $submittedAnswer;
+                $normalizedAnswer = $this->normalizeAnswer($submittedAnswer);
+                $isCorrect = $normalizedAnswer !== ''
+                    && $question->choices
+                        ->where('is_correct', true)
+                        ->contains(fn ($choice) => $this->normalizeAnswer($choice->choice_text) === $normalizedAnswer);
+            } elseif (ctype_digit($submittedAnswer)) {
+                $selectedChoice = $question->choices->first(
+                    fn ($choice) => (int) $choice->id === (int) $submittedAnswer
+                );
+                if ($selectedChoice) {
+                    $choiceId = $selectedChoice->id;
+                    $answerText = $selectedChoice->choice_text;
+                    $isCorrect = $selectedChoice->is_correct;
+                }
+            }
+
+            if ($isCorrect) {
+                $pointsEarned = (float) $question->points;
+                $earnedPoints += $pointsEarned;
+                $correctAnswersCount++;
+            }
+
+            $answersData[] = [
+                'question_id' => $question->id,
+                'choice_id' => $choiceId,
+                'answer_text' => $answerText,
+                'is_correct' => $isCorrect,
+                'points_earned' => $pointsEarned,
+            ];
         }
 
-        return $result;
+        // Zero Manual Input Rule: Compute percentage score ((Correct / Total) * 100) or ((Earned / TotalPoints) * 100)
+        if ($totalPoints > 0) {
+            $percentage = round(($earnedPoints / $totalPoints) * 100, 2);
+        } elseif ($totalQuestions > 0) {
+            $percentage = round(($correctAnswersCount / $totalQuestions) * 100, 2);
+        } else {
+            $percentage = 0.00;
+        }
+
+        return compact('totalQuestions', 'totalPoints', 'earnedPoints', 'correctAnswersCount', 'percentage', 'answersData');
+    }
+
+    public function issueCertificate(User $teacher, Workshop $workshop, AssessmentAttempt $attempt): Certification
+    {
+        $certification = $workshop->certifications()
+            ->where(fn ($query) => $query->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id))
+            ->first();
+
+        if (! $certification) {
+            $certification = $workshop->certifications()->firstOrCreate(['teacher_id' => $teacher->id], [
+                'assessment_attempt_id' => $attempt->id,
+                'certificate_number' => 'BRD-' . now()->year . '-' . strtoupper(Str::random(8)),
+                'badge_name' => 'DRR Certified Teacher',
+                'certified_at' => now(),
+                'status' => 'approved',
+                'approved_by' => $workshop->trainer_id ?? $attempt->assessment->trainer_id,
+                'approved_at' => now(),
+            ]);
+        } elseif ($certification->status !== 'approved') {
+            $certification->update([
+                'status' => 'approved',
+                'approved_by' => $workshop->trainer_id ?? $attempt->assessment->trainer_id,
+                'approved_at' => now(),
+            ]);
+        }
+
+        WorkshopTeacher::where('workshop_id', $workshop->id)
+            ->where(fn ($query) => $query->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id))
+            ->update(['status' => 'completed']);
+
+        return $certification;
     }
 
     private function normalizeAnswer(string $answer): string

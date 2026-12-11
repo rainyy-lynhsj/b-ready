@@ -144,9 +144,9 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-emerald-950">Published Course — Schedule a Workshop for Teachers</h3>
+                            <h3 class="text-sm font-bold text-emerald-950">Published course materials are visible to teachers</h3>
                             <p class="text-xs text-emerald-800 mt-0.5">
-                                Teachers browse and enroll through <strong>Workshop Management</strong>. Create and publish a workshop linked to <strong>{{ $course->title }}</strong> so it appears on <em>Discover Workshops</em>.
+                                Teachers can register for <strong>{{ $course->title }}</strong> under <strong>Published Courses</strong>. Create a workshop if you need a scheduled cohort.
                             </p>
                         </div>
                     </div>

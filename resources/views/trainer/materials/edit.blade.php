@@ -70,7 +70,7 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('trainer.materials.update', [$course->id, $module->id, $material->id]) }}" enctype="multipart/form-data" class="space-y-6" x-data="{ fileName: '' }">
+                    <form method="POST" action="{{ route('trainer.materials.update', [$course->id, $module->id, $material->id]) }}" enctype="multipart/form-data" class="space-y-6" x-data="{ fileName: '', materialType: @js(old('type', $material->type)) }">
                         @csrf
                         @method('PUT')
                         @if ($workshop)
@@ -113,6 +113,7 @@
                                     <select
                                         id="type"
                                         name="type"
+                                        x-model="materialType"
                                         required
                                         class="block w-full rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 transition"
                                     >
@@ -183,6 +184,8 @@
                                     <input type="file" id="file" name="file" accept=".pdf,.pptx,.mp4,.png,.jpg,.jpeg" class="hidden" @change="fileName = $event.target.files[0]?.name || ''">
                                 </label>
                             </div>
+
+                            @include('trainer.materials._presentation-preview')
 
                             <div>
                                 <label for="external_url" class="block text-sm font-semibold text-slate-800 mb-1.5">External URL</label>

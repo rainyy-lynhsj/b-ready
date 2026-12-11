@@ -67,6 +67,7 @@ class MaterialController extends Controller
             'description' => ['nullable', 'string'],
             'external_url' => ['nullable', 'url'],
             'file' => $this->fileRules($request->input('type')),
+            'preview_pdf' => ['exclude_unless:type,presentation', 'nullable', 'file', 'mimes:pdf', 'max:51200'],
         ]);
 
         if ($validated['type'] === 'external_resource') {
@@ -86,7 +87,8 @@ class MaterialController extends Controller
             $validated['file_path'] = $path;
         }
 
-        unset($validated['file']);
+        $this->storePresentationPreview($validated);
+        unset($validated['file'], $validated['preview_pdf']);
         $validated['module_id'] = $module->id;
 
         Material::create($validated);
@@ -138,6 +140,7 @@ class MaterialController extends Controller
             'description' => ['nullable', 'string'],
             'external_url' => ['nullable', 'url'],
             'file' => $this->fileRules($request->input('type')),
+            'preview_pdf' => ['exclude_unless:type,presentation', 'nullable', 'file', 'mimes:pdf', 'max:51200'],
         ]);
 
         if ($validated['type'] === 'external_resource' && empty($validated['external_url'])) {
@@ -152,11 +155,12 @@ class MaterialController extends Controller
             $validated['file_path'] = $path;
         }
 
-        unset($validated['file']);
+        $this->storePresentationPreview($validated, $oldFilePath);
+        unset($validated['file'], $validated['preview_pdf']);
 
         $material->update($validated);
         if ($oldFilePath && isset($validated['file_path'])) {
-            Storage::disk('local')->delete($oldFilePath);
+            Storage::disk('local')->delete([$oldFilePath, $oldFilePath . '.preview.pdf']);
             Storage::disk('public')->delete($oldFilePath);
         }
 
@@ -178,7 +182,7 @@ class MaterialController extends Controller
 
         $material->delete();
         if ($material->file_path) {
-            Storage::disk('local')->delete($material->file_path);
+            Storage::disk('local')->delete([$material->file_path, $material->file_path . '.preview.pdf']);
             Storage::disk('public')->delete($material->file_path);
         }
 
@@ -189,6 +193,9 @@ class MaterialController extends Controller
     public function viewFile(Request $request, $courseId, $moduleId, $materialId)
     {
         $material = $this->findTrainerMaterial($request, $courseId, $moduleId, $materialId);
+        if ($preview = $material->presentationPreviewPath()) {
+            return response()->file(Storage::disk('local')->path($preview), ['Content-Type' => 'application/pdf']);
+        }
         $disk = $material->storageDisk();
         abort_unless($disk, 404);
 
@@ -214,6 +221,18 @@ class MaterialController extends Controller
             'external_resource' => ['nullable'],
             default => ['nullable', 'file', 'max:51200'],
         };
+    }
+
+    private function storePresentationPreview(array $validated, ?string $existingPath = null): void
+    {
+        if (! isset($validated['preview_pdf'])) {
+            return;
+        }
+
+        $path = $validated['file_path'] ?? $existingPath;
+        if (! $path || ! $validated['preview_pdf']->storeAs(dirname($path), basename($path) . '.preview.pdf', 'local')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['preview_pdf' => 'The slide preview could not be saved.']);
+        }
     }
 
     private function findTrainerMaterial(Request $request, $courseId, $moduleId, $materialId): Material

@@ -42,4 +42,24 @@ class Material extends Model
         return null;
     }
 
+    public function downloadName(): string
+    {
+        $extension = pathinfo($this->file_path ?? '', PATHINFO_EXTENSION);
+        $name = trim(preg_replace('/[^A-Za-z0-9_\-\. ]/', '', $this->title)) ?: 'training-material';
+
+        return $extension && ! str_ends_with(strtolower($name), '.' . strtolower($extension))
+            ? $name . '.' . $extension
+            : $name;
+    }
+
+    public function presentationPreviewPath(): ?string
+    {
+        if ($this->type !== 'presentation' || ! $this->file_path) {
+            return null;
+        }
+
+        $path = $this->file_path . '.preview.pdf';
+
+        return Storage::disk('local')->exists($path) ? $path : null;
+    }
 }

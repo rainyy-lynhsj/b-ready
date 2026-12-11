@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class Assessment extends Model
 {
@@ -66,5 +67,12 @@ class Assessment extends Model
             AssessmentAttempt::class,
             'assessment_id'
         );
+    }
+
+    public function checkpointQuestions(): Collection
+    {
+        $questions = $this->questions;
+
+        return $questions->count() > 1 ? $questions->take(intdiv($questions->count(), 2)) : collect();
     }
 }

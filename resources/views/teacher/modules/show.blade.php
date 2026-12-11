@@ -19,7 +19,7 @@
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    Back to Workshop
+                    {{ $workshop->isSelfPaced() ? 'Back to Course' : 'Back to Workshop' }}
                 </a>
             </div>
         </div>
@@ -113,29 +113,79 @@
                  x-data="{
                      materialFilter: 'all',
                      totalMaterials: {{ $module->materials->count() }},
-                     completedMaterials: {{ ($currentProgress && $currentProgress->progress >= 75) || $latestQuizAttempt ? json_encode($module->materials->pluck('id')->values()) : '[]' }},
+                     completedMaterials: @js($workshop->isSelfPaced() ? ($currentProgress->reviewed_material_ids ?? []) : (($currentProgress->progress >= 75 || $latestQuizAttempt) ? $module->materials->modelKeys() : [])),
+                     checkpointMaterialIds: @js($checkpointQuestions->isNotEmpty() ? $module->checkpointMaterials()->pluck('id')->all() : []),
+                     checkpointVideoId: @js($checkpointVideo?->id),
+                     videoReachedHalfway: @js($checkpointVideo !== null && $currentProgress->video_checkpoint_material_id === $checkpointVideo->id),
+                     checkpointAnswered: @js($checkpointScore !== null || $currentProgress->status === 'completed'),
+                     savingVideoCheckpoint: false,
+                     reviewError: '',
                      moduleProgress: {{ $currentProgress ? (int) $currentProgress->progress : 25 }},
                      get allMaterialsCompleted() {
+                         if (this.checkpointVideoId !== null) {
+                             return this.isMaterialCompleted(this.checkpointVideoId);
+                         }
                          return this.totalMaterials === 0 || this.completedMaterials.length >= this.totalMaterials;
+                     },
+                     get checkpointMaterialsReviewed() {
+                         if (this.checkpointVideoId !== null) {
+                             return this.videoReachedHalfway;
+                         }
+                         return this.checkpointMaterialIds.every(id => this.completedMaterials.includes(id));
                      },
                      isMaterialCompleted(id) {
                          return this.completedMaterials.includes(id);
                      },
-                     markMaterialCompleted(id, interactUrl) {
-                         if (!this.completedMaterials.includes(id)) {
-                             this.completedMaterials.push(id);
-                         }
-                         if (this.completedMaterials.length >= this.totalMaterials && this.moduleProgress < 75) {
-                             this.moduleProgress = 75;
-                         }
-                         fetch(interactUrl, {
+                     async saveMaterialEvent(interactUrl, phase = null) {
+                         this.reviewError = '';
+                         const response = await fetch(interactUrl, {
                              method: 'POST',
                              headers: {
                                  'X-CSRF-TOKEN': '{{ csrf_token() }}',
                                  'Accept': 'application/json',
+                                 'Content-Type': 'application/json',
                                  'X-Requested-With': 'XMLHttpRequest'
-                             }
-                         }).catch(() => {});
+                             },
+                             body: JSON.stringify({ phase })
+                         }).catch(() => null);
+                         if (!response || !response.ok) {
+                             this.reviewError = 'The review could not be saved. Please try again.';
+                             return false;
+                         }
+                         return true;
+                     },
+                     async markMaterialCompleted(id, interactUrl, phase = null) {
+                         if (this.isMaterialCompleted(id) || !await this.saveMaterialEvent(interactUrl, phase)) return;
+                         if (!this.completedMaterials.includes(id)) {
+                             this.completedMaterials.push(id);
+                         }
+                         if (this.allMaterialsCompleted) {
+                             this.moduleProgress = Math.max(75, this.moduleProgress);
+                         }
+                         if (phase === 'ended') {
+                             await this.$nextTick();
+                             document.getElementById('module-quiz')?.scrollIntoView({ block: 'start' });
+                         }
+                     },
+                     resumeCheckpointVideo(video) {
+                         if (this.videoReachedHalfway && !this.isMaterialCompleted(this.checkpointVideoId) && Number.isFinite(video.duration)) {
+                             video.currentTime = video.duration / 2;
+                         }
+                     },
+                     async checkVideoPosition(video, interactUrl) {
+                         if (this.checkpointAnswered || !Number.isFinite(video.duration) || video.duration <= 0) return;
+                         const halfway = video.duration / 2;
+                         if (video.currentTime < halfway) return;
+                         video.pause();
+                         if (video.currentTime > halfway + 0.1) video.currentTime = halfway;
+                         if (this.videoReachedHalfway || this.savingVideoCheckpoint) return;
+                         this.savingVideoCheckpoint = true;
+                         this.videoReachedHalfway = await this.saveMaterialEvent(interactUrl, 'halfway');
+                         this.savingVideoCheckpoint = false;
+                         if (this.videoReachedHalfway) {
+                             await this.$nextTick();
+                             document.getElementById('module-checkpoint')?.scrollIntoView({ block: 'start' });
+                         }
                      }
                  }">
                 <!-- Module Header & Description -->
@@ -182,7 +232,7 @@
                             <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" :style="'width: ' + moduleProgress + '%'" style="width: {{ $currentProgress ? $currentProgress->progress : 0 }}%"></div>
                         </div>
                         <p class="text-[11px] text-slate-500 mt-2">
-                            <span class="font-semibold text-slate-700">Interactive Learning Flow:</span> Review the training materials to unlock the final Module Quiz below.
+                            Review the materials{{ $checkpointQuestions->isNotEmpty() ? ', complete the mid-module quiz,' : '' }} and take the end quiz.
                         </p>
                     </div>
 
@@ -271,13 +321,17 @@
                         </div>
                     </div>
 
+                    <p x-show="reviewError" x-text="reviewError" role="alert" class="text-sm text-rose-700"></p>
                     @if ($module->materials->isEmpty())
                         <div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
                             All necessary content for this module is provided in the lecture overview above.
                         </div>
+                        @if ($checkpointQuestions->isNotEmpty())
+                            @include('teacher.modules.checkpoint')
+                        @endif
                     @else
                         <div class="space-y-6">
-                            @foreach ($module->materials as $material)
+                            @foreach ($checkpointVideo ? $module->materials->sortBy(fn ($item) => $item->id === $checkpointVideo->id ? 0 : 1) : $module->materials as $material)
                                 @php
                                     $extension = strtolower(pathinfo($material->file_path ?? '', PATHINFO_EXTENSION));
                                     $isPresentation = $material->type === 'presentation' || in_array($extension, ['ppt', 'pptx'], true);
@@ -308,8 +362,17 @@
                                         @endif
                                     </div>
 
-                                    @if ($material->file_path && $material->type === 'video')
+                                    @if ($material->id === $checkpointVideo?->id)
+                                        <p class="text-sm text-teal-800">The video pauses halfway for the quiz. After submitting, press Play to continue.</p>
+                                        <video controls playsinline preload="metadata" src="{{ $previewUrl }}" class="aspect-video w-full rounded-xl bg-slate-950"
+                                               @loadedmetadata="resumeCheckpointVideo($event.target)"
+                                               @timeupdate="checkVideoPosition($event.target, @js($interactUrl))"
+                                               @play="checkVideoPosition($event.target, @js($interactUrl))"
+                                               @ended="markMaterialCompleted({{ $material->id }}, @js($interactUrl), 'ended')"></video>
+                                    @elseif ($material->file_path && $material->type === 'video')
                                         <video controls preload="metadata" src="{{ $previewUrl }}" class="aspect-video w-full rounded-xl bg-slate-950"></video>
+                                    @elseif ($material->presentationPreviewPath())
+                                        @include('teacher.modules.slide-viewer')
                                     @elseif ($material->file_path && $material->type === 'pdf')
                                         <iframe loading="lazy" src="{{ $previewUrl }}" title="{{ $material->title }}" class="h-96 w-full rounded-xl border border-slate-200 bg-white"></iframe>
                                     @elseif ($material->file_path && $material->type === 'image')
@@ -317,7 +380,7 @@
                                     @endif
 
                                     <div class="flex flex-wrap items-center gap-3 text-sm">
-                                        @if ($material->file_path || $material->external_url)
+                                        @if ($material->id !== $checkpointVideo?->id && ($material->file_path || $material->external_url))
                                             <a href="{{ $downloadUrl }}" @if ($material->external_url) target="_blank" rel="noopener" @endif
                                                class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-teal-900 hover:bg-teal-50">
                                                 @if ($material->external_url)
@@ -329,12 +392,17 @@
                                                 @endif
                                             </a>
                                         @endif
+                                        @if ($material->id !== $checkpointVideo?->id)
                                         <button type="button" x-show="!isMaterialCompleted({{ $material->id }})"
                                                 @click="markMaterialCompleted({{ $material->id }}, @js($interactUrl))"
                                                 class="rounded-lg bg-teal-700 px-3 py-2 font-semibold text-white hover:bg-teal-900">Mark as reviewed</button>
+                                        @endif
                                         <span x-show="isMaterialCompleted({{ $material->id }})" class="font-semibold text-emerald-700">Reviewed</span>
                                     </div>
                                 </article>
+                                @if ($checkpointQuestions->isNotEmpty() && $loop->iteration === ($checkpointVideo ? 1 : $module->checkpointMaterials()->count()))
+                                    @include('teacher.modules.checkpoint')
+                                @endif
                             @endforeach
                         </div>
                     @endif
@@ -345,7 +413,7 @@
                         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
-                                    Final Module Quiz &amp; Activity
+                                    {{ $workshop->isSelfPaced() ? 'End-of-module quiz' : 'Final Module Quiz & Activity' }}
                                 </span>
                                 <h3 class="mt-2 text-lg font-bold text-slate-900">{{ $assessment->title }}</h3>
                                 <p class="mt-1 text-xs text-slate-600">
@@ -366,10 +434,14 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                 </svg>
                             </div>
-                            <h4 class="text-sm font-bold text-amber-950">Complete All Module Videos &amp; Files First</h4>
+                            <h4 class="text-sm font-bold text-amber-950">{{ $checkpointVideo ? 'Finish the video' : 'Complete All Module Videos & Files First' }}</h4>
                             <p class="text-xs text-amber-800 max-w-md mx-auto">
-                                Review all module materials above to unlock this quiz.
-                                (<span class="font-bold" x-text="completedMaterials.length"></span> of <span class="font-bold" x-text="totalMaterials"></span> completed)
+                                @if ($checkpointVideo)
+                                    Submit the halfway quiz and finish the video to unlock the end quiz.
+                                @else
+                                    Review all module materials above to unlock this quiz.
+                                    (<span class="font-bold" x-text="completedMaterials.length"></span> of <span class="font-bold" x-text="totalMaterials"></span> completed)
+                                @endif
                             </p>
                         </div>
 
@@ -407,39 +479,17 @@
                                 @endif
                             </div>
                         @elseif (! $assessment->is_published)
-                            <p class="text-sm text-slate-500">This quiz is not available yet.</p>
+                            <p class="text-sm text-slate-600">The trainer needs to publish this quiz before it can be taken.</p>
                         @elseif (! $canAttemptQuiz)
                             <p class="text-sm text-rose-700">
                                 {{ $quizAttemptsLeft > 0 ? 'Complete the previous required modules before taking this quiz.' : 'No attempts remain. Contact your trainer for support.' }}
                             </p>
+                        @elseif ($checkpointQuestions->isNotEmpty() && $checkpointScore === null)
+                            <a class="text-sm font-semibold text-teal-800 underline" href="#module-checkpoint">Complete the mid-module quiz first</a>
                         @else
                             <form method="POST" action="{{ route('teacher.learning.module.assessment.submit', [$workshop, $module]) }}" class="space-y-5">
                                 @csrf
-                                @foreach ($questions as $index => $question)
-                                    <fieldset class="rounded-xl border border-slate-200 p-4">
-                                        <legend class="px-1 text-sm font-semibold text-slate-900">
-                                            {{ $index + 1 }}. {{ $question->question_text }}
-                                            <span class="text-xs font-normal text-slate-500">({{ $question->points }} pts)</span>
-                                        </legend>
-                                        @if ($question->question_type === 'fill_blank')
-                                            <input type="text" name="answers[{{ $question->id }}]" maxlength="1000" required
-                                                value="{{ old('answers.' . $question->id) }}"
-                                                placeholder="Type your answer"
-                                                class="mt-3 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
-                                        @else
-                                            <div class="mt-3 space-y-2">
-                                                @foreach ($question->choices as $choice)
-                                                    <label class="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
-                                                        <input type="radio" name="answers[{{ $question->id }}]" value="{{ $choice->id }}"
-                                                            @checked((string) old('answers.' . $question->id) === (string) $choice->id)
-                                                            required class="mt-1 text-emerald-600 focus:ring-emerald-500">
-                                                        <span>{{ $choice->choice_text }}</span>
-                                                    </label>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </fieldset>
-                                @endforeach
+                                @include('teacher.modules.quiz-questions')
 
                                 @error('answers')
                                     <p class="text-sm text-rose-600">{{ $message }}</p>
@@ -477,7 +527,9 @@
                                    class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white px-5 py-2.5 transition-colors shadow-xs">
                                     Next: Module {{ $nextModuleSequence }} &rarr;
                                 </a>
-                            @else
+                            @elseif ($workshop->isSelfPaced() && $hasCertification)
+                                <a href="{{ route('teacher.assessments.certificate', $workshop) }}" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">View certificate</a>
+                            @elseif (! $workshop->isSelfPaced())
                                 <a href="{{ route('teacher.assessments.final', $workshop) }}"
                                    class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white px-5 py-2.5 transition-colors shadow-xs">
                                     Proceed to Final Examination &rarr;

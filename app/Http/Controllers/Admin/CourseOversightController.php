@@ -17,7 +17,7 @@ class CourseOversightController extends Controller
     public function index(Request $request): View
     {
         $courses = Course::with('trainer')
-            ->withCount(['modules', 'workshops'])
+            ->withCount(['modules', 'workshops' => fn ($query) => $query->scheduled()])
             ->latest()
             ->paginate(12);
 
@@ -33,8 +33,7 @@ class CourseOversightController extends Controller
             'trainer',
             'modules.materials',
             'modules.quiz.questions.choices',
-            'workshops.trainer',
-            'workshops.teachers',
+            'workshops' => fn ($query) => $query->scheduled()->with(['trainer', 'teachers']),
         ]);
 
         return view('admin.courses.show', compact('course'));
@@ -43,6 +42,10 @@ class CourseOversightController extends Controller
     public function material(Course $course, Material $material)
     {
         abort_unless($course->modules()->whereKey($material->module_id)->exists(), 404);
+        if ($preview = $material->presentationPreviewPath()) {
+            return response()->file(Storage::disk('local')->path($preview), ['Content-Type' => 'application/pdf']);
+        }
+
         $disk = $material->storageDisk();
         abort_unless($disk, 404);
 

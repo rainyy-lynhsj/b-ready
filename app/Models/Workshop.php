@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,6 +12,7 @@ class Workshop extends Model
 
     protected $fillable = [
         'course_id',
+        'self_paced_course_id',
         'trainer_id',
         'title',
         'description',
@@ -39,6 +41,16 @@ class Workshop extends Model
     public function courseIsPublished(): bool
     {
         return $this->course()->published()->exists();
+    }
+
+    public function isSelfPaced(): bool
+    {
+        return $this->self_paced_course_id !== null;
+    }
+
+    public function scopeScheduled(Builder $query): Builder
+    {
+        return $query->whereNull('self_paced_course_id');
     }
 
     public function scopeForTrainer(\Illuminate\Database\Eloquent\Builder $query, $trainerOrId = null): \Illuminate\Database\Eloquent\Builder
