@@ -35,6 +35,21 @@ test('trainer login goes directly to trainer dashboard', function () {
         'email' => $trainer->email,
         'password' => 'password',
     ])->assertRedirect(route('trainer.dashboard', absolute: false));
+
+    $this->get(route('trainer.dashboard'))->assertOk();
+});
+
+test('teachers opening the trainer dashboard can return to their own workspace or sign out', function () {
+    $teacher = User::factory()->create(['role' => 'teacher']);
+
+    $this->actingAs($teacher)->get(route('trainer.dashboard'))
+        ->assertForbidden()
+        ->assertSee('You are signed in as Teacher')
+        ->assertSee('Go to my dashboard')
+        ->assertSee('Sign out');
+
+    $this->assertAuthenticatedAs($teacher);
+    $this->get(route('dashboard'))->assertRedirect(route('teacher.dashboard'));
 });
 
 test('a missing demo account can sign in on a fresh database', function (string $role, string $email) {

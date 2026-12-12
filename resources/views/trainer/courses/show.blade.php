@@ -239,6 +239,12 @@
                         <h2 class="text-xl font-bold text-slate-900 tracking-tight">Course Modules</h2>
                         <p class="text-sm text-slate-500 mt-0.5">Sequential learning units, training materials, and module quizzes.</p>
                     </div>
+                    @if ($modules->isNotEmpty())
+                        <a href="{{ route('trainer.modules.create', $moduleCreateRoute) }}"
+                           class="self-start rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+                            Add module
+                        </a>
+                    @endif
                 </div>
 
                 @if ($modules->count() > 0)
@@ -428,24 +434,17 @@
                         </a>
                     </div>
                 @endif
-                <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                    <form method="POST" action="{{ route('trainer.courses.save', $courseRoute) }}">
-                        @csrf
-                        <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50">
-                            Save
-                        </button>
-                    </form>
-                    @if (! $workshop && $course->status !== 'published')
+                @if (! $workshop && $course->status !== 'published' && $modules->isNotEmpty())
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
+                        <p class="text-sm text-slate-600">Review your modules, materials, and quizzes before making this course available to teachers.</p>
                         <form method="POST" action="{{ route('trainer.courses.publish', $courseRoute) }}">
                             @csrf
                             <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
-                                Publish
+                                Publish course
                             </button>
                         </form>
-                    @elseif ($course->status === 'published')
-                        <span class="text-sm font-semibold text-emerald-700">Published</span>
-                    @endif
-                </div>
+                    </div>
+                @endif
             </div>
                 </div>
 

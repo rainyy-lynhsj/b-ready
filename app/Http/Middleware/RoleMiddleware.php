@@ -25,7 +25,14 @@ class RoleMiddleware
         }
 
         if (! in_array($request->user()->role, $roles, true)) {
-            abort(403);
+            $currentRole = ucfirst($request->user()->role);
+            $requiredRoles = implode(' or ', array_map('ucfirst', $roles));
+
+            if ($request->expectsJson()) {
+                abort(403, "This workspace requires a {$requiredRoles} account.");
+            }
+
+            return response()->view('errors.workspace-access', compact('currentRole', 'requiredRoles'), 403);
         }
 
         return $next($request);

@@ -19,7 +19,7 @@
             'title' => 'Course Information',
             'done' => $hasCourse,
             'active' => $step === 1,
-            'subtitle' => $step === 1 ? 'Currently completing' : ($hasCourse ? 'Saved as draft' : 'Title, objectives & audience'),
+            'subtitle' => $hasCourse ? 'Course details saved' : 'Title, goals, and audience',
         ],
         [
             'num' => 2,
@@ -37,7 +37,7 @@
             'active' => $step === 3,
             'subtitle' => $step === 3
                 ? 'Currently completing'
-                : ($hasMaterials ? 'Materials attached' : 'PDF guides, slides, hazard maps'),
+                : ($hasMaterials ? 'Materials attached' : 'Videos, PDF guides, and slides'),
         ],
         [
             'num' => 4,
@@ -54,8 +54,8 @@
             'done' => $isPublished,
             'active' => $step === 5 && ! $isPublished,
             'subtitle' => $isPublished
-                ? 'Published & live for workshops'
-                : ($quizzesReady ? 'Ready — click the publish button above' : 'Make available for teacher workshops'),
+                ? 'Available to teachers'
+                : 'Review your content, then publish the course',
         ],
     ];
 @endphp

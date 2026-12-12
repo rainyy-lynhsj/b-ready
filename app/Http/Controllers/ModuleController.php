@@ -12,7 +12,7 @@ class ModuleController extends Controller
 {
     public function index()
     {
-        return view('trainer.modules.index');
+        return redirect()->route('trainer.courses.index');
     }
 
     public function create(Request $request, $courseId)

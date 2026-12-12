@@ -12,6 +12,14 @@ use Illuminate\View\View;
 
 class ReportController extends Controller
 {
+    public function classroomImplementations(): View
+    {
+        $implementations = ClassroomImplementation::with(['teacher', 'workshop'])
+            ->latest('implementation_date')->latest('id')->paginate(15);
+
+        return view('admin.implementations.index', compact('implementations'));
+    }
+
     /**
      * Display the Platform-wide Executive Analytics & Reports.
      */

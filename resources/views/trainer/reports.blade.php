@@ -1,53 +1,68 @@
 <x-layouts.trainer>
-    <x-slot name="title">Trainer Reports — B-READY</x-slot>
+    <x-slot name="title">Trainer Reports</x-slot>
 
-    <div class="border-b border-slate-200/80 bg-white">
-        <div class="w-full px-4 py-7 sm:px-6 lg:px-8">
-            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Trainer Reports</h1>
-            <p class="mt-1 text-sm text-slate-500">Eight reports based on your authorized workshop and training records.</p>
-        </div>
-    </div>
+    @php
+        $reportGroups = [
+            'Workshops and training' => [
+                'enrollment' => ['Teacher Enrollment', 'See who registered and when.'],
+                'participation' => ['Workshop Participation', 'Check the participation status of registered teachers.'],
+                'progress' => ['Teacher Training Progress', 'See how many required modules each teacher has finished.'],
+                'assessments' => ['Teacher Assessment Results', 'Review workshop scores and pass or fail results.'],
+            ],
+            'Completion and classroom outcomes' => [
+                'completion' => ['Training Completion', 'See completion records tied to workshop certificates.'],
+                'certifications' => ['Teacher Certification', 'Find certificate numbers and approval status.'],
+                'classroom' => ['Classroom Implementation', 'See classroom activities and how many students took part.'],
+                'student-outcomes' => ['Student Learning Outcomes', 'Review student assessment scores by classroom activity.'],
+            ],
+        ];
+    @endphp
 
-    <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Workshops</p>
-                <p class="mt-2 text-3xl font-extrabold text-slate-900">{{ $workshops->count() }}</p>
+    <div class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        <header class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Trainer Reports</h1>
+                <p class="mt-1 text-sm text-slate-600">Choose a report to review workshop activity, scores, or classroom outcomes.</p>
             </div>
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Assessment Attempts</p>
-                <p class="mt-2 text-3xl font-extrabold text-slate-900">{{ $totalTakers }}</p>
-            </div>
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Passed Assessments</p>
-                <p class="mt-2 text-3xl font-extrabold text-emerald-700">{{ $passedCount }}</p>
-            </div>
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Passing Rate</p>
-                <p class="mt-2 text-3xl font-extrabold text-indigo-700">{{ $passingRate }}%</p>
-            </div>
-        </div>
+            <a href="#module-quiz-results" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">View module quizzes</a>
+        </header>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach([
-                'enrollment' => 'Teacher Enrollment',
-                'participation' => 'Workshop Participation',
-                'progress' => 'Teacher Training Progress',
-                'assessments' => 'Teacher Assessment',
-                'completion' => 'Training Completion',
-                'certifications' => 'Teacher Certification',
-                'classroom' => 'Classroom Implementation',
-                'student-outcomes' => 'Student Learning Outcomes',
-            ] as $type => $label)
-                <a href="{{ route('trainer.reports.show', $type) }}"
-                   class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:bg-emerald-50/30">
-                    <p class="font-bold text-slate-900">{{ $label }}</p>
-                    <p class="mt-1 text-xs font-semibold text-emerald-700">Open report →</p>
-                </a>
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+            @foreach ([
+                'Workshops' => $workshops->count(),
+                'Assessment attempts' => $totalTakers,
+                'Passed attempts' => $passedCount,
+                'Assessment pass rate' => $totalTakers > 0 ? $passingRate.'%' : 'No attempts',
+            ] as $label => $value)
+                <div class="bg-white px-4 py-3.5 sm:px-5">
+                    <dt class="text-xs font-medium text-slate-600">{{ $label }}</dt>
+                    <dd class="mt-1 text-lg font-bold tabular-nums text-slate-950">{{ $value }}</dd>
+                </div>
+            @endforeach
+        </dl>
+
+        <div class="grid items-start gap-4 xl:grid-cols-2">
+            @foreach ($reportGroups as $heading => $reports)
+                <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <h2 class="border-b border-slate-100 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-900 sm:px-5">{{ $heading }}</h2>
+                    <ul class="divide-y divide-slate-100">
+                        @foreach ($reports as $type => [$label, $description])
+                            <li>
+                                <a href="{{ route('trainer.reports.show', $type) }}" class="group flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-emerald-50 sm:px-5">
+                                    <span>
+                                        <span class="block text-sm font-semibold text-slate-900 group-hover:text-emerald-800">{{ $label }}</span>
+                                        <span class="mt-0.5 block text-xs leading-5 text-slate-600">{{ $description }}</span>
+                                    </span>
+                                    <span aria-hidden="true" class="text-base text-emerald-700">&rarr;</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
             @endforeach
         </div>
 
-        <section id="module-quiz-results" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <section id="module-quiz-results" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
             <div class="border-b border-slate-100 px-6 py-5">
                 <h2 class="text-lg font-bold text-slate-900">Module Quiz Submissions</h2>
             </div>

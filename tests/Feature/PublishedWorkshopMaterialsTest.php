@@ -125,6 +125,9 @@ test('trainer uploads are available to admin and to a teacher enrolled in the pu
     $this->get(route('admin.reports.index'))
         ->assertOk()->assertViewHas('totalStudentsImpacted', 18)->assertSee('18 Students');
 
+    $this->get(route('admin.implementations.index'))
+        ->assertOk()->assertSee($teacher->name)->assertSee($workshop->title)->assertSee('>18</td>', false);
+
     $this->actingAs($trainer)->post(route('trainer.courses.unpublish', $course))->assertRedirect();
     $this->actingAs($teacher)->get(route('teacher.courses.show', $course))->assertNotFound();
     $this->get(route('teacher.courses.materials.show', [$course, $materials['pdf']]))->assertNotFound();

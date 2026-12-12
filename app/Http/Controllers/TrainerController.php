@@ -40,14 +40,6 @@ class TrainerController extends Controller
             ->whereHas('workshop', fn ($query) => $query->whereIn('trainer_id', $trainerIds))
             ->count();
 
-        // Latest certificates awaiting the trainer's signature.
-        $pendingCertificates = Certification::where('status', 'pending')
-            ->whereHas('workshop', fn ($query) => $query->whereIn('trainer_id', $trainerIds))
-            ->with(['teacher', 'workshop'])
-            ->latest('certified_at')
-            ->take(3)
-            ->get();
-
         // Count total courses.
         $courseCount = $courses->count();
 
@@ -78,7 +70,6 @@ class TrainerController extends Controller
             'workshopCount',
             'publishedWorkshopCount',
             'pendingCertificatesCount',
-            'pendingCertificates',
             'courseCount',
             'moduleCount',
             'quizCount',

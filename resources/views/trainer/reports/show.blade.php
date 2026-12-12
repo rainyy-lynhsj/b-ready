@@ -3,16 +3,16 @@
 
     <div class="border-b border-slate-200/80 bg-white">
         <div class="w-full px-4 py-7 sm:px-6 lg:px-8">
-            <a href="{{ route('trainer.reports') }}" class="text-xs font-semibold text-slate-500 hover:text-emerald-700">← Trainer Reports</a>
+            <a href="{{ route('trainer.reports') }}" class="text-sm font-semibold text-emerald-800 hover:underline">&larr; All trainer reports</a>
             <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{{ $title }}</h1>
         </div>
     </div>
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
-        <form method="GET" class="grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
+        <form method="GET" class="grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 {{ $type === 'progress' ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-4' }}" aria-label="Filter report">
             <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Workshop</label>
-                <select name="workshop_id" class="w-full rounded-xl border-slate-300 text-sm">
+                <label for="report-workshop" class="mb-1 block text-sm font-semibold text-slate-700">Workshop</label>
+                <select id="report-workshop" name="workshop_id" class="w-full rounded-xl border-slate-300 text-sm">
                     <option value="">All workshops</option>
                     @foreach ($workshops as $workshop)
                         <option value="{{ $workshop->id }}" @selected(request('workshop_id') == $workshop->id)>{{ $workshop->title }}</option>
@@ -20,31 +20,39 @@
                 </select>
             </div>
             <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Teacher</label>
-                <select name="teacher_id" class="w-full rounded-xl border-slate-300 text-sm">
+                <label for="report-teacher" class="mb-1 block text-sm font-semibold text-slate-700">Teacher</label>
+                <select id="report-teacher" name="teacher_id" class="w-full rounded-xl border-slate-300 text-sm">
                     <option value="">All teachers</option>
                     @foreach ($teachers as $teacher)
                         <option value="{{ $teacher->id }}" @selected(request('teacher_id') == $teacher->id)>{{ $teacher->name }}</option>
                     @endforeach
                 </select>
             </div>
-            <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
-                <input type="date" name="from" value="{{ request('from') }}" class="w-full rounded-xl border-slate-300 text-sm">
-            </div>
-            <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
-                <input type="date" name="to" value="{{ request('to') }}" class="w-full rounded-xl border-slate-300 text-sm">
-            </div>
-            <div class="flex items-end">
-                <button type="submit" class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white">Apply Filters</button>
+            @unless ($type === 'progress')
+                <div>
+                    <label for="report-from" class="mb-1 block text-sm font-semibold text-slate-700">From date</label>
+                    <input id="report-from" type="date" name="from" value="{{ request('from') }}" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label for="report-to" class="mb-1 block text-sm font-semibold text-slate-700">To date</label>
+                    <input id="report-to" type="date" name="to" value="{{ request('to') }}" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+            @endunless
+            <div class="flex flex-wrap items-center justify-end gap-4 border-t border-slate-100 pt-3 sm:col-span-full">
+                @if (request()->anyFilled(['workshop_id', 'teacher_id', 'from', 'to']))
+                    <a href="{{ route('trainer.reports.show', $type) }}" class="text-sm font-semibold text-slate-600 hover:text-emerald-800">Clear filters</a>
+                @endif
+                <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Apply filters</button>
             </div>
         </form>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
             @if ($rows->isEmpty())
-                <div class="p-10 text-center text-sm text-slate-500">No records match the selected filters.</div>
+                <div class="p-8 text-center text-sm text-slate-600">
+                    {{ request()->anyFilled(['workshop_id', 'teacher_id', 'from', 'to']) ? 'No records match these filters.' : 'No records for this report yet.' }}
+                </div>
             @else
+                <p class="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-700">{{ $rows->count() }} {{ Str::plural('record', $rows->count()) }}</p>
                 <div class="overflow-x-auto">
                     @if ($type === 'progress')
                         <table class="min-w-full divide-y divide-slate-200 text-sm">

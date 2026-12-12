@@ -7,7 +7,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center">
-                        <img src="{{ asset('images/b-ready-logo.png') }}" alt="B-READY" class="h-10 max-h-10 w-auto object-contain" />
+                        <img src="{{ asset('images/b-ready-logo.png') }}" alt="B-READY" class="h-12 w-auto object-contain" />
                     </a>
                 </div>
 

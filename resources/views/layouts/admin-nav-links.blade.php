@@ -1,30 +1,10 @@
 @include('layouts.workspace-nav-links', [
-    'sections' => [
-        [
-            'id' => 'access',
-            'heading' => 'Access management',
-            'label' => 'Users and roles',
-            'links' => [
-                ['label' => 'Users & Roles', 'route' => 'admin.users.index', 'active' => ['admin.users.*']],
-            ],
-        ],
-        [
-            'id' => 'training',
-            'heading' => 'Training oversight',
-            'label' => 'Courses and workshops',
-            'links' => [
-                ['label' => 'Course Management', 'route' => 'admin.courses.index', 'active' => ['admin.courses.*']],
-                ['label' => 'Workshops', 'route' => 'admin.workshops.index', 'active' => ['admin.workshops.*']],
-            ],
-        ],
-        [
-            'id' => 'monitoring',
-            'heading' => 'Monitoring and reports',
-            'label' => 'Monitoring and Reports',
-            'links' => [
-                ['label' => 'Reports', 'route' => 'admin.reports.index', 'active' => ['admin.reports.*']],
-                ['label' => 'Certificates', 'route' => 'admin.certificates.index', 'active' => ['admin.certificates.*']],
-            ],
-        ],
+    'links' => [
+        ['Dashboard', 'admin.dashboard', 'home', ['admin.dashboard']],
+        ['Users & Roles', 'admin.users.index', 'users', ['admin.users.*', 'admin.permissions.*']],
+        ['Courses', 'admin.courses.index', 'book', ['admin.courses.*']],
+        ['Workshops', 'admin.workshops.index', 'calendar', ['admin.workshops.*']],
+        ['Classroom Implementation', 'admin.implementations.index', 'clipboard', ['admin.implementations.*']],
+        ['Reports', 'admin.reports.index', 'chart', ['admin.reports.*', 'admin.certificates.*']],
     ],
 ])

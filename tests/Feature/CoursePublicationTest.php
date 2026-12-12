@@ -27,17 +27,10 @@ test('new courses default to draft', function () {
         ->get(route('trainer.courses.create'))
         ->assertOk()
         ->assertDontSee('name="status"', false)
-        ->assertSee('Save as draft or publish now')
-        ->assertSee('name="publication_action"', false)
-        ->assertSee('value="save"', false)
-        ->assertSee('value="publish"', false)
-        ->assertSee('Save draft')
-        ->assertSee('Publish course')
-        ->assertSee('value="8" min="1" placeholder="8"', false)
-        ->assertSeeInOrder(['Back to Courses', 'Create a course'])
-        ->assertSee('Disaster Preparedness for Teachers')
-        ->assertSee('A structured disaster preparedness training program')
-        ->assertSee('Understand common disaster risks.');
+        ->assertDontSee('name="publication_action"', false)
+        ->assertSeeInOrder(['Back to Courses', 'Create a course', 'Course title', 'What is this course about?',
+            'What will participants learn?', 'Who is this course for?', 'Estimated course time', 'Save draft and continue'])
+        ->assertSeeInOrder(['Course setup', 'Course details', 'Modules and quizzes', 'Review and publish']);
 
     $response = $this->actingAs($trainer)
         ->post(route('trainer.courses.store'), [
@@ -91,10 +84,11 @@ test('new courses default to draft', function () {
     $this->actingAs($trainer)
         ->get(route('trainer.courses.show', $createdCourse->id))
         ->assertOk()
-        ->assertSee('Publish');
+        ->assertSee('Add Your First Module')
+        ->assertDontSee('action="'.route('trainer.courses.publish', $createdCourse->id).'"', false);
 });
 
-test('trainers can publish a course directly from the create form', function () {
+test('existing course clients can still request publication when creating a course', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
 
     $response = $this->actingAs($trainer)
@@ -182,7 +176,8 @@ test('trainers can publish a draft course explicitly and see unpublish only afte
     $this->actingAs($trainer)
         ->get(route('trainer.courses.show', $course->id))
         ->assertOk()
-        ->assertSee('Publish')
+        ->assertSee('Add module')
+        ->assertSee('Publish course')
         ->assertDontSee('Unpublish Course');
 
     $this->actingAs($trainer)
@@ -246,21 +241,18 @@ test('course creation converts entered hours to minutes and keeps saved courses 
     $this->assertDatabaseHas('courses', ['id' => $course->id, 'status' => 'published']);
 });
 
-test('trainer navigation shows course content under its workshop instead of as a top-level link', function () {
+test('trainers can reach module management through their courses', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $course = Course::forTrainer($trainer)->firstOrFail();
-    $workshop = Workshop::where('course_id', $course->id)->firstOrFail();
 
     $this->actingAs($trainer)
         ->get(route('trainer.modules.index'))
+        ->assertRedirect(route('trainer.courses.index'));
+
+    $this->get(route('trainer.courses.index'))
         ->assertOk()
-        ->assertSee('Manage Modules')
         ->assertSee($course->title)
-        ->assertSee(route('trainer.courses.show', [
-            'id' => $course->id,
-            'workshop_id' => $workshop->id,
-        ]), false)
-        ->assertDontSee('href="'.route('trainer.courses.index').'"', false);
+        ->assertSee(route('trainer.courses.show', $course->id), false);
 });
 
 test('published workshops remain available to teachers when their course is a draft', function () {

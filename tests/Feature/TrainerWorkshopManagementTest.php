@@ -22,26 +22,15 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->assertOk()
         ->assertSee('Workshops')
         ->assertSee('Comprehensive Typhoon & Flood Safety Workshop')
-        ->assertSee('Open workspace')
+        ->assertSee('Open workshop')
         ->assertSee(route('trainer.workshops.show', Workshop::where('title', 'Comprehensive Typhoon & Flood Safety Workshop')->firstOrFail()), false)
-        ->assertDontSee('href="'.route('trainer.courses.index').'"', false)
+        ->assertSee('href="'.route('trainer.courses.index').'"', false)
         ->assertDontSee('href="'.route('trainer.modules.index').'"', false)
         ->assertDontSee('Delete this workshop')
         ->assertSeeInOrder([
-            'Dashboard',
-            'Training setup',
-            'Workshops',
-            'All Workshops',
-            'Classroom Implementation',
-            'Classroom Implementation Packages',
-            'Classroom Implementation Monitoring',
-            'Monitoring and Reports',
-            'Teacher Training Progress',
-            'Teacher Assessment Results',
-            'Teacher Certifications',
-            'DRR Trainer Reports',
-            'My Profile',
-        ]);
+            '<span>Dashboard</span>', '<span>Courses</span>', '<span>Workshops</span>',
+            '<span>Classroom Implementation</span>', '<span>Reports</span>',
+        ], false);
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.create'))
@@ -113,7 +102,7 @@ test('trainer dashboard provides clear shortcuts and recent training activity', 
     $this->actingAs($trainer)
         ->get(route('trainer.dashboard'))
         ->assertOk()
-        ->assertSee('Training overview')
+        ->assertSee('Manage courses, workshops, and teacher training activity.')
         ->assertSee('Create course')
         ->assertSee(route('trainer.courses.create'), false)
         ->assertSee('Schedule workshop')
@@ -121,7 +110,11 @@ test('trainer dashboard provides clear shortcuts and recent training activity', 
         ->assertSee('Recent courses')
         ->assertSee('Recent workshops')
         ->assertSee('Comprehensive Typhoon & Flood Safety Workshop')
-        ->assertSee(route('trainer.reports.show', 'progress'), false);
+        ->assertSee(route('trainer.reports'), false)
+        ->assertSee(route('trainer.certificates.pending'), false)
+        ->assertDontSee('Training workflow')
+        ->assertDontSee('Quick actions')
+        ->assertDontSee('Awaiting review');
 });
 
 test('trainers cannot manage workshops owned by another trainer', function () {
@@ -331,7 +324,7 @@ test('trainerbready can view and manage curricula courses and materials', functi
     $showResponse->assertSee('Fire Drill Bucket Relay Simulation (PPTX Presentation)');
 });
 
-test('trainer sidebar tree shows authorized workshop course modules and scoped materials', function () {
+test('flat trainer navigation keeps workshop course modules and scoped materials accessible', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $workshop = Workshop::where('title', 'Comprehensive Typhoon & Flood Safety Workshop')->firstOrFail();
     $module = $workshop->ordered_modules->first();
@@ -341,20 +334,13 @@ test('trainer sidebar tree shows authorized workshop course modules and scoped m
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.show', $workshop))
         ->assertOk()
-        ->assertSee('aria-label="Toggle Workshops"', false)
-        ->assertSee('aria-label="Toggle '.e($workshop->title).'"', false)
-        ->assertSee('@click="open = !open"', false)
-        ->assertSee(':aria-expanded="open.toString()"', false)
-        ->assertSee('x-show="open"', false)
+        ->assertSeeInOrder(['<span>Dashboard</span>', '<span>Courses</span>', '<span>Workshops</span>',
+            '<span>Classroom Implementation</span>', '<span>Reports</span>'], false)
+        ->assertDontSee('aria-label="Toggle Workshops"', false)
         ->assertSee($workshop->course->title)
         ->assertSee($module->title)
         ->assertSee(route('trainer.courses.show', [
             'id' => $workshop->course->id,
-            'workshop_id' => $workshop->id,
-        ]), false)
-        ->assertSee(route('trainer.modules.edit', [
-            'courseId' => $module->course_id,
-            'moduleId' => $module->id,
             'workshop_id' => $workshop->id,
         ]), false);
 
@@ -364,8 +350,12 @@ test('trainer sidebar tree shows authorized workshop course modules and scoped m
             'workshop_id' => $workshop->id,
         ]))
         ->assertOk()
-        ->assertSee('aria-current="page"', false)
-        ->assertSee('x-data="{ open: true }"', false);
+        ->assertSee('href="'.route('trainer.courses.index').'" aria-current="page"', false)
+        ->assertSee(route('trainer.modules.edit', [
+            'courseId' => $module->course_id,
+            'moduleId' => $module->id,
+            'workshop_id' => $workshop->id,
+        ]), false);
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.materials.index', $workshop))
@@ -409,7 +399,7 @@ test('trainer sidebar and workshop materials exclude workshops owned by another 
         ->assertNotFound();
 });
 
-test('workshop tree and materials follow explicit workshop module assignments', function () {
+test('workshop details and materials follow explicit workshop module assignments', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $course = Course::where('title', 'School Earthquake & Fire Readiness Protocol')->firstOrFail();
     $assignedModule = $course->modules()->firstOrFail();

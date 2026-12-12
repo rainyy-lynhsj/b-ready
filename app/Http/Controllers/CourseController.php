@@ -29,8 +29,8 @@ class CourseController extends Controller
     {
         $mainCourses = Course::forTrainer()
             ->whereNull('parent_id')
-            ->with(['modules.materials', 'modules.quiz.questions.choices'])
-            ->get();
+            ->orderBy('title')
+            ->get(['id', 'title']);
 
         return view('trainer.courses.create', compact('mainCourses'));
     }

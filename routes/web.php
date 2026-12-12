@@ -230,6 +230,7 @@ Route::middleware(['auth', 'verified', 'role:admin', 'trainer.password'])->prefi
     Route::get('/certificates', [CertificateApprovalController::class, 'index'])->name('certificates.index');
     Route::post('/certificates/{certification}/approve', [CertificateApprovalController::class, 'approve'])->name('certificates.approve');
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/classroom-implementations', [AdminReportController::class, 'classroomImplementations'])->name('implementations.index');
 });
 
 require __DIR__.'/auth.php';

@@ -1,30 +1,10 @@
 @include('layouts.workspace-nav-links', [
-    'sections' => [
-        [
-            'id' => 'training',
-            'heading' => 'Training',
-            'label' => 'Workshops',
-            'links' => [
-                ['label' => 'Discover Workshops', 'route' => 'teacher.workshops.index', 'active' => ['teacher.workshops.index', 'teacher.workshops.show', 'teacher.courses.*']],
-                ['label' => 'My Workshops', 'route' => 'teacher.workshops.my', 'active' => ['teacher.workshops.my', 'teacher.learning.*', 'teacher.assessments.*']],
-            ],
-        ],
-        [
-            'id' => 'classroom',
-            'heading' => 'Classroom implementation',
-            'label' => 'Classroom Implementation',
-            'links' => [
-                ['label' => 'Workshop Packages', 'route' => 'teacher.packages.index', 'active' => ['teacher.packages.*']],
-                ['label' => 'Implementations', 'route' => 'teacher.implementations.index', 'active' => ['teacher.implementations.*']],
-            ],
-        ],
-        [
-            'id' => 'monitoring',
-            'heading' => 'Monitoring and reports',
-            'label' => 'Monitoring and Reports',
-            'links' => [
-                ['label' => 'Personal Reports', 'route' => 'teacher.reports.index', 'active' => ['teacher.reports.*']],
-            ],
-        ],
+    'links' => [
+        ['Dashboard', 'teacher.dashboard', 'home', ['teacher.dashboard']],
+        ['Discover Workshops', 'teacher.workshops.index', 'search', ['teacher.workshops.index', 'teacher.courses.*']],
+        ['My Workshops', 'teacher.workshops.my', 'calendar', ['teacher.workshops.my', 'teacher.workshops.show', 'teacher.learning.*', 'teacher.assessments.*']],
+        ['Workshop Packages', 'teacher.packages.index', 'book', ['teacher.packages.*']],
+        ['Classroom Implementation', 'teacher.implementations.index', 'clipboard', ['teacher.implementations.*']],
+        ['Reports', 'teacher.reports.index', 'chart', ['teacher.reports.*']],
     ],
 ])

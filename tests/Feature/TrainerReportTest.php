@@ -12,6 +12,9 @@ test('trainer report hub exposes all eight required reports', function () {
     $this->actingAs($trainer)
         ->get(route('trainer.reports'))
         ->assertOk()
+        ->assertSee('Workshops and training')
+        ->assertSee('Completion and classroom outcomes')
+        ->assertSee('View module quizzes')
         ->assertSee('Teacher Enrollment')
         ->assertSee('Workshop Participation')
         ->assertSee('Teacher Training Progress')
@@ -35,6 +38,17 @@ test('trainer report hub exposes all eight required reports', function () {
             ->get(route('trainer.reports.show', $type))
             ->assertOk();
     }
+
+    $this->get(route('trainer.reports.show', ['type' => 'progress', 'workshop_id' => 999999]))
+        ->assertOk()
+        ->assertSee('Clear filters')
+        ->assertSee('No records match these filters.')
+        ->assertDontSee('name="from"', false);
+
+    $this->get(route('trainer.reports.show', 'assessments'))
+        ->assertOk()
+        ->assertSee('name="from"', false)
+        ->assertSee('name="to"', false);
 });
 
 test('teachers cannot access trainer report routes', function () {
