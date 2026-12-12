@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CourseOversightController;
+use App\Http\Controllers\Admin\ClassroomImplementationController as AdminClassroomImplementationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -17,7 +18,6 @@ use App\Http\Controllers\Teacher\ClassroomPackageController;
 use App\Http\Controllers\Teacher\DashboardController;
 use App\Http\Controllers\Teacher\ImplementationController;
 use App\Http\Controllers\Teacher\LearningController;
-use App\Http\Controllers\Teacher\PublishedCourseController;
 use App\Http\Controllers\Teacher\ReportController;
 use App\Http\Controllers\Teacher\WorkshopController;
 use App\Http\Controllers\Trainer\CertificateApprovalController;
@@ -166,9 +166,6 @@ Route::middleware(['auth', 'verified', 'role:teacher', 'trainer.password'])->pre
 
     // Workshop Discovery & Registration
     Route::get('/workshops', [WorkshopController::class, 'index'])->name('workshops.index');
-    Route::get('/courses/{course}', [PublishedCourseController::class, 'show'])->name('courses.show');
-    Route::post('/courses/{course}/register', [PublishedCourseController::class, 'register'])->name('courses.register');
-    Route::get('/courses/{course}/materials/{material}', [PublishedCourseController::class, 'material'])->name('courses.materials.show');
     Route::get('/my-workshops', [WorkshopController::class, 'myWorkshops'])->name('workshops.my');
     Route::get('/workshops/{workshop}', [WorkshopController::class, 'show'])->name('workshops.show');
     Route::post('/workshops/{workshop}/join', [WorkshopController::class, 'join'])->name('workshops.join');
@@ -179,12 +176,10 @@ Route::middleware(['auth', 'verified', 'role:teacher', 'trainer.password'])->pre
     Route::get('/workshops/{workshop}/modules/{module}', [LearningController::class, 'show'])->name('learning.module');
     Route::post('/workshops/{workshop}/modules/{module}/complete', [LearningController::class, 'complete'])->name('learning.module.complete');
     Route::get('/workshops/{workshop}/modules/{module}/materials/{material}', [LearningController::class, 'downloadMaterial'])->name('learning.material.download');
-    Route::get('/workshops/{workshop}/modules/{module}/materials/{material}/preview', [LearningController::class, 'previewMaterial'])->name('learning.material.preview');
     Route::post('/workshops/{workshop}/modules/{module}/materials/{material}/interact', [LearningController::class, 'interactMaterial'])->name('learning.material.interact');
 
     // Assessments & Certification
     Route::post('/workshops/{workshop}/modules/{module}/assessment', [AssessmentController::class, 'submitModule'])->name('learning.module.assessment.submit');
-    Route::post('/workshops/{workshop}/modules/{module}/checkpoint', [AssessmentController::class, 'submitCheckpoint'])->name('learning.module.checkpoint.submit');
     Route::get('/workshops/{workshop}/final-exam', [AssessmentController::class, 'showFinalExam'])->name('assessments.final');
     Route::post('/workshops/{workshop}/final-exam', [AssessmentController::class, 'submitFinalExam'])->name('assessments.final.submit');
     Route::get('/workshops/{workshop}/assessment/attempts/{attempt}', [AssessmentController::class, 'result'])->name('assessments.result');
@@ -226,7 +221,8 @@ Route::middleware(['auth', 'verified', 'role:admin', 'trainer.password'])->prefi
     Route::post('/workshops/{workshop}/register-teacher', [WorkshopOversightController::class, 'registerTeacher'])->name('workshops.register-teacher');
     Route::get('/courses', [CourseOversightController::class, 'index'])->name('courses.index');
     Route::get('/courses/{course}', [CourseOversightController::class, 'show'])->name('courses.show');
-    Route::get('/courses/{course}/materials/{material}', [CourseOversightController::class, 'material'])->name('courses.materials.show');
+    Route::get('/classroom-implementations', [AdminClassroomImplementationController::class, 'index'])->name('implementations.index');
+    Route::get('/classroom-implementations/{implementation}', [AdminClassroomImplementationController::class, 'show'])->name('implementations.show');
     Route::get('/certificates', [CertificateApprovalController::class, 'index'])->name('certificates.index');
     Route::post('/certificates/{certification}/approve', [CertificateApprovalController::class, 'approve'])->name('certificates.approve');
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');

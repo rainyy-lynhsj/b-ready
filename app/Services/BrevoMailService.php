@@ -28,34 +28,41 @@ class BrevoMailService
             Log::warning('Brevo API delivery failed, falling back to SMTP: ' . $apiResult['message']);
         }
 
-        $driver = config('mail.default');
-        if ($driver === 'log') {
+        $smtpPassword = config('mail.mailers.smtp.password');
+        $smtpUsername = config('mail.mailers.smtp.username');
+
+        if (empty($smtpPassword) || empty($smtpUsername) || empty(config('mail.from.address'))) {
             return [
                 'success' => false,
-                'method' => $driver,
-                'message' => 'The configured mailer writes to a log. Configure Brevo SMTP or its API to send invitations.',
+                'method' => 'brevo_smtp',
+                'message' => 'Brevo SMTP credentials are missing. Configure MAIL_USERNAME, MAIL_PASSWORD, and MAIL_FROM_ADDRESS in .env.',
             ];
         }
 
         try {
-            Mail::to($user->email)->send(
+            Mail::mailer('smtp')->to($user->email)->send(
                 new UserInvitationMail($user, $plainPassword, $loginUrl)
             );
 
             return [
-                'success' => $driver !== 'array',
-                'method' => $driver,
-                'message' => $driver === 'array'
-                    ? 'The test mailer does not deliver email.'
-                    : 'The mail provider accepted the invitation.',
+                'success' => true,
+                'method' => 'brevo_smtp',
+                'message' => "Brevo accepted the invitation for {$user->email}.",
             ];
         } catch (\Throwable $e) {
             Log::warning('Brevo SMTP delivery error: ' . $e->getMessage());
 
+            $message = $e->getMessage();
+            $userMessage = str_contains($message, '535')
+                ? 'Brevo rejected the SMTP login. Update MAIL_USERNAME and MAIL_PASSWORD with current Brevo SMTP credentials.'
+                : (str_contains($message, '550')
+                    ? 'Brevo rejected the sender address. Verify MAIL_FROM_ADDRESS in Brevo and try again.'
+                    : 'Brevo could not accept the invitation. Check the SMTP settings and try again.');
+
             return [
                 'success' => false,
                 'method' => 'failed',
-                'message' => 'Check the mail provider settings or use the invitation link below.',
+                'message' => $userMessage,
             ];
         }
     }
@@ -147,7 +154,7 @@ class BrevoMailService
 
         if (! empty($brevoApiKey) && str_starts_with($brevoApiKey, 'xkeysib-')) {
             try {
-                $response = Http::withoutVerifying()->withHeaders([
+                $response = Http::withHeaders([
                     'api-key' => $brevoApiKey,
                     'accept' => 'application/json',
                     'content-type' => 'application/json',

@@ -7,11 +7,9 @@ use App\Models\User;
 use App\Services\BrevoMailService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -81,15 +79,9 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $allPermKeys = array_keys(User::allAvailablePermissions());
-        $usesNameParts = $request->hasAny(['last_name', 'first_name', 'middle_name', 'suffix']);
-        $requiredNamePart = Rule::requiredIf($usesNameParts || ! $request->filled('name'));
 
         $validated = $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
-            'last_name' => [$requiredNamePart, 'nullable', 'string', 'max:255'],
-            'first_name' => [$requiredNamePart, 'nullable', 'string', 'max:255'],
-            'middle_name' => ['nullable', 'string', 'max:255'],
-            'suffix' => ['nullable', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:admin,trainer,teacher'],
@@ -98,18 +90,6 @@ class UserController extends Controller
             'permissions.*' => ['string', Rule::in($allPermKeys)],
         ]);
 
-        $nameParts = $usesNameParts ? Arr::only($validated, ['first_name', 'middle_name', 'last_name', 'suffix']) : [];
-        $middleName = $nameParts['middle_name'] ?? null;
-        $name = $usesNameParts
-            ? implode(' ', array_filter([
-                $nameParts['first_name'], $middleName, $nameParts['last_name'], $nameParts['suffix'] ?? null,
-            ], fn ($part) => $part !== null))
-            : $validated['name'];
-
-        if (Str::length($name) > 255) {
-            throw ValidationException::withMessages(['first_name' => 'The combined name may not exceed 255 characters.']);
-        }
-
         $permissions = $validated['role'] === 'admin'
             ? $allPermKeys
             : ($validated['permissions'] ?? User::defaultPermissionsForRole($validated['role']));
@@ -117,9 +97,7 @@ class UserController extends Controller
         $token = Str::random(48);
 
         $user = User::create([
-            ...$nameParts,
-            'name' => $name,
-            'middle_initial' => $middleName === null ? null : Str::upper(Str::substr($middleName, 0, 1)),
+            'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
@@ -129,15 +107,24 @@ class UserController extends Controller
             'must_change_password' => true,
             'verification_status' => 'approved',
             'invitation_token' => $token,
-            'invitation_sent_at' => now(),
         ]);
 
         $portalUrl = rtrim(config('app.url'), '/');
         $invitationUrl = $portalUrl . route('invitation.accept', $token, absolute: false);
-        $mailResult = $this->brevoMailService->sendInvitation($user, $validated['password'], $invitationUrl);
+
+        $mailResult = $this->brevoMailService->sendInvitation(
+            $user,
+            $validated['password'],
+            $invitationUrl
+        );
+
+        if ($mailResult['success']) {
+            $user->forceFill(['invitation_sent_at' => now()])->save();
+        }
 
         $redirect = redirect()->route('admin.users.index')
             ->with('new_user_provisioned', [
+                'user_id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
@@ -148,10 +135,10 @@ class UserController extends Controller
             ]);
 
         if ($mailResult['success']) {
-            return $redirect;
+            return $redirect->with('success', "Nagawa ang account ni '{$user->name}' bilang {$user->role} at naipadala ang login link at credentials sa Gmail ({$user->email}) gamit ang Brevo!");
         }
 
-        return $redirect->with('warning', "Account created for {$user->name}. The invitation could not be emailed. {$mailResult['message']}");
+        return $redirect->with('warning', "Nagawa ang account ni '{$user->name}', ngunit HINDI pa naipadala sa Gmail: {$mailResult['message']}");
     }
 
     /**
@@ -228,29 +215,38 @@ class UserController extends Controller
      */
     public function sendInvitationLink(User $user): RedirectResponse
     {
-        $token = $user->invitation_token ?: Str::random(48);
+        $token = Str::random(48);
         $tempPassword = 'BReady-' . Str::upper(Str::random(4)) . '!';
 
-        $user->update([
+        $user->forceFill([
             'invitation_token' => $token,
-            'invitation_sent_at' => now(),
-        ]);
+            'password' => Hash::make($tempPassword),
+            'must_change_password' => true,
+            'invitation_sent_at' => null,
+        ])->save();
 
         $invitationUrl = route('invitation.accept', $token);
         $mailResult = $this->brevoMailService->sendInvitation($user, $tempPassword, $invitationUrl);
 
-        return redirect()->route('admin.users.index')
+        if ($mailResult['success']) {
+            $user->forceFill(['invitation_sent_at' => now()])->save();
+        }
+
+        $redirect = redirect()->route('admin.users.index')
             ->with('new_user_provisioned', [
+                'user_id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'password' => $tempPassword,
                 'role' => $user->role,
                 'login_url' => route('login'),
                 'invitation_url' => $invitationUrl,
                 'mail_sent' => $mailResult['success'],
                 'mail_message' => $mailResult['message'],
-            ])
-            ->with('success', "Generated DRR Invitation Link for '{$user->name}' ({$user->email}). You can copy the link or send it directly via Gmail below!");
+            ]);
+
+        return $mailResult['success']
+            ? $redirect->with('success', "Invitation sent to {$user->email} via Brevo.")
+            : $redirect->with('warning', "Invitation email to {$user->email} was not sent. {$mailResult['message']}");
     }
 
     /**
