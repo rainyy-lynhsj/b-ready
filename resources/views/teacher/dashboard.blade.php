@@ -1,6 +1,20 @@
 <x-dynamic-component component="layouts.teacher">
     <x-slot name="title">Teacher Dashboard Overview</x-slot>
 
+    <!-- Header Banner (Full Width) -->
+    <div class="bg-white border-b border-slate-200/80">
+        <div class="w-full px-4 py-7 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Welcome back, {{ auth()->user()->name }}!
+                </h1>
+                <p class="text-slate-500 text-sm mt-1">
+                    Access your registered Disaster Risk Reduction workshops, complete sequential modules, and track classroom implementations.
+                </p>
+            </div>
+        </div>
+    </div>
+
     <!-- Quick Stats Grid -->
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

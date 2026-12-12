@@ -47,8 +47,8 @@
 
                     <!-- Sidebar component for mobile -->
                     <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-slate-900 px-6 pb-4">
-                        <div class="flex h-24 shrink-0 items-center justify-center">
-                            <x-application-logo class="h-20 w-auto shrink-0" />
+                        <div class="flex h-20 shrink-0 items-center justify-center">
+                            <x-application-logo class="h-16 w-auto shrink-0" />
                             <div>
                                 <span class="block text-xs text-emerald-400 font-medium">Super Admin Portal</span>
                             </div>
@@ -71,9 +71,9 @@
         <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-72 lg:flex-col border-r border-slate-200/80 bg-white">
             <div class="flex grow flex-col gap-y-5 overflow-y-auto px-6 pb-4">
                 <!-- Branding -->
-                <div class="flex h-28 shrink-0 items-center justify-center border-b border-slate-100">
+                <div class="flex h-24 shrink-0 items-center justify-center border-b border-slate-100">
                     <a href="{{ route('admin.dashboard') }}" class="flex w-full items-center justify-center">
-                        <x-application-logo class="h-24 w-auto shrink-0" />
+                        <x-application-logo class="h-20 w-auto shrink-0" />
                     </a>
                 </div>
 
@@ -106,8 +106,53 @@
                         <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">B-READY Super Admin Workspace</span>
                     </div>
                 </div>
+
                 <div class="flex items-center gap-3">
-                    @include('layouts.admin-user-menu')
+                    <div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
+                        <button type="button" @click="open = !open" class="group flex items-center gap-2 p-1 pl-1 pr-2.5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer focus:outline-none">
+                            <span class="h-8 w-8 rounded-full bg-slate-100 group-hover:bg-slate-200 text-slate-800 font-extrabold flex items-center justify-center text-xs shrink-0 border border-slate-200">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                            <span class="text-xs font-bold text-slate-800 capitalize hidden sm:inline">{{ ucwords(auth()->user()->name) }}</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform duration-200 shrink-0" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+
+                        <div x-show="open"
+                             x-transition:enter="transition ease-out duration-150"
+                             x-transition:enter-start="opacity-0 scale-95"
+                             x-transition:enter-end="opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             style="display: none;"
+                             class="absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-200/90 z-50">
+                            <div class="px-3.5 py-2.5 border-b border-slate-100">
+                                <p class="text-sm font-bold text-slate-900 leading-tight truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5 capitalize font-medium">
+                                    {{ auth()->user()->role === 'admin' ? 'Admin' : (auth()->user()->role === 'trainer' ? 'Trainer' : 'Teacher') }}
+                                </p>
+                            </div>
+                            <div class="pt-1.5 space-y-1">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
+                                    <svg class="w-4 h-4 text-slate-700 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span>Profile Information</span>
+                                </a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer text-left">
+                                        <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                        </svg>
+                                        <span>Sign Out</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </header>
 

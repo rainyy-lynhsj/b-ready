@@ -19,7 +19,7 @@
             <main class="flex min-h-screen min-w-0 items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 px-4 py-8 sm:px-8 lg:px-12">
                 <div class="w-full max-w-md">
                     <div class="mb-6 flex justify-center lg:hidden">
-                        <a href="/" aria-label="{{ __('B-READY home') }}"><x-application-logo class="h-32 w-auto max-w-[440px]" /></a>
+                        <a href="/" aria-label="{{ __('B-READY home') }}"><x-application-logo class="h-20 w-auto max-w-[280px]" /></a>
                     </div>
                     <div class="rounded-3xl border border-emerald-100 bg-white p-6 shadow-[0_24px_64px_-32px_rgba(6,78,59,.32)] sm:p-8">
                         {{ $slot }}
@@ -30,12 +30,12 @@
             <aside class="relative hidden min-w-0 overflow-hidden bg-teal-950 text-white lg:flex lg:flex-col lg:justify-between lg:gap-12 lg:p-12 xl:p-16">
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(45,212,191,.24),_transparent_55%),linear-gradient(145deg,_#042f2e,_#115e59)]"></div>
                 <div class="relative flex items-center gap-4">
-                    <div class="rounded-3xl bg-white p-4 shadow-sm">
-                        <x-application-logo class="h-32 w-auto" />
+                    <div class="rounded-2xl bg-white p-2 shadow-sm">
+                        <x-application-logo class="h-14 w-auto" />
                     </div>
                     <div>
-                        <p class="text-3xl font-extrabold tracking-wide">B-READY</p>
-                        <p class="text-xl text-teal-100">Disaster Preparedness</p>
+                        <p class="text-base font-extrabold tracking-wide">B-READY</p>
+                        <p class="text-sm text-teal-100">Disaster Preparedness</p>
                     </div>
                 </div>
                 <div class="relative max-w-xl">
