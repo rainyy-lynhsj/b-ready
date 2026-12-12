@@ -47,8 +47,8 @@
 
                     <!-- Sidebar component for mobile -->
                     <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-slate-900 px-6 pb-4">
-                        <div class="flex h-20 shrink-0 items-center justify-center">
-                            <x-application-logo class="h-16 w-auto shrink-0" />
+                        <div class="flex h-24 shrink-0 items-center justify-center">
+                            <x-application-logo class="h-20 w-auto shrink-0" />
                             <div>
                                 <span class="block text-xs text-emerald-400 font-medium">Teacher Portal</span>
                             </div>
@@ -71,9 +71,9 @@
         <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-72 lg:flex-col border-r border-slate-200/80 bg-white">
             <div class="flex grow flex-col gap-y-5 overflow-y-auto px-6 pb-4">
                 <!-- Branding -->
-                <div class="flex h-24 shrink-0 items-center justify-center border-b border-slate-100">
+                <div class="flex h-28 shrink-0 items-center justify-center border-b border-slate-100">
                     <a href="{{ route('teacher.dashboard') }}" class="flex w-full items-center justify-center">
-                        <x-application-logo class="h-20 w-auto shrink-0" />
+                        <x-application-logo class="h-24 w-auto shrink-0" />
                     </a>
                 </div>
 

@@ -49,8 +49,8 @@
             <!-- Sidebar component for mobile -->
             <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4">
 
-                <div class="flex h-20 shrink-0 items-center justify-center border-b border-slate-100">
-                    <x-application-logo class="h-16 w-auto shrink-0" />
+                <div class="flex h-24 shrink-0 items-center justify-center border-b border-slate-100">
+                    <x-application-logo class="h-20 w-auto shrink-0" />
                 </div>
 
                 <nav aria-label="Workspace navigation" class="flex flex-1 flex-col">
@@ -74,10 +74,10 @@
     <div class="flex grow flex-col gap-y-5 overflow-y-auto px-6 pb-4">
 
         <!-- Branding -->
-        <div class="flex h-24 shrink-0 items-center justify-center border-b border-slate-100">
+        <div class="flex h-28 shrink-0 items-center justify-center border-b border-slate-100">
             <a href="{{ route($dashboardRoute) }}"
                class="flex w-full items-center justify-center">
-                <x-application-logo class="h-20 w-auto shrink-0" />
+                <x-application-logo class="h-24 w-auto shrink-0" />
             </a>
         </div>
 

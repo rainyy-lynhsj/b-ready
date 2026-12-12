@@ -1,26 +1,6 @@
 <x-layouts.trainer>
     <x-slot name="title">Trainer Dashboard</x-slot>
 
-    <div class="bg-white border-b border-slate-200/80">
-        <div class="flex w-full flex-col gap-5 px-4 py-7 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Trainer</p>
-                <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Dashboard</h1>
-                <p class="mt-2 max-w-2xl text-sm text-slate-600">
-                    Manage courses, workshops, and teacher training activity.
-                </p>
-            </div>
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('trainer.courses.create') }}" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                    Create course
-                </a>
-                <a href="{{ route('trainer.workshops.create') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                    Schedule workshop
-                </a>
-            </div>
-        </div>
-    </div>
-
     <div class="mt-6 w-full space-y-6 px-4 sm:px-6 lg:px-8">
 
         <!-- Quick Stats Grid -->
@@ -235,37 +215,7 @@
 
             </div>
 
-            <!-- Right Column: Workflow Guide -->
             <div class="space-y-6">
-
-                <!-- Trainer Workflow Checklist Card -->
-                <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-slate-100 p-6 border border-emerald-200/70">
-                    <div class="flex items-center gap-2 text-emerald-900 font-bold text-xs uppercase tracking-wider">
-                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Training workflow
-                    </div>
-
-                    <ol class="mt-3.5 space-y-2.5 text-xs text-slate-700">
-                        <li class="flex items-start gap-2.5">
-                            <span class="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
-                            <span><strong>Build a course:</strong> Set up its information and learning modules.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
-                            <span><strong>Prepare content:</strong> Add materials and quizzes to support learning.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
-                            <span><strong>Run a workshop:</strong> Schedule it and invite participating teachers.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
-                            <span><strong>Review outcomes:</strong> Track progress, submissions, and certificates.</span>
-                        </li>
-                    </ol>
-                </div>
 
                 <!-- Quick Actions Card -->
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">

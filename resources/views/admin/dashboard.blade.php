@@ -1,16 +1,6 @@
 <x-layouts.admin>
     <x-slot name="title">Super Admin Dashboard</x-slot>
 
-    <!-- Header Banner (Matches Teacher & Trainer Banner) -->
-    <div class="bg-white border-b border-slate-200/80">
-        <div class="w-full px-4 py-7 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">System Administration Overview</h1>
-                <p class="text-sm text-slate-500 mt-1">Configure user accounts, manage system roles, and monitor DRR training delivery across schools.</p>
-            </div>
-        </div>
-    </div>
-
     <!-- Quick Stats Grid -->
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -99,9 +89,9 @@
         </div>
 
         <!-- Recent Users & System Overview Table -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-1 gap-6 items-start">
             <!-- Recent Users Section -->
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">User Directory & Role Assignments</h3>
@@ -177,80 +167,6 @@
                 </div>
             </div>
 
-            <!-- Side Card: Platform Administration Workflow / Steps Guide -->
-            <div class="space-y-6">
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                            <h3 class="text-sm font-bold text-slate-900">Platform Governance Steps</h3>
-                        </div>
-                        <span class="text-[10px] font-bold uppercase text-slate-400">Admin Guide</span>
-                    </div>
-
-                    <div class="mt-4 space-y-3">
-                        <!-- Step 1 -->
-                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-100 hover:bg-emerald-50/40 transition">
-                            <div class="h-7 w-7 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center text-xs shrink-0">
-                                1
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-slate-900 hover:text-emerald-700 hover:underline block">
-                                    Manage Users &amp; Roles
-                                </a>
-                                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                                    Verify teacher &amp; trainer accounts, activate access, and set security permissions.
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Step 2 -->
-                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-100 hover:bg-emerald-50/40 transition">
-                            <div class="h-7 w-7 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center text-xs shrink-0">
-                                2
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('admin.courses.index') }}" class="text-xs font-bold text-slate-900 hover:text-emerald-700 hover:underline block">
-                                    Audit Master Curricula
-                                </a>
-                                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                                    Inspect DRR training courses, sequential modules, uploaded videos, and slide decks.
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Step 3 -->
-                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-100 hover:bg-emerald-50/40 transition">
-                            <div class="h-7 w-7 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center text-xs shrink-0">
-                                3
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('admin.workshops.index') }}" class="text-xs font-bold text-slate-900 hover:text-emerald-700 hover:underline block">
-                                    Monitor Workshops &amp; Cohorts
-                                </a>
-                                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                                    Oversee registered teacher cohorts, training schedules, and classroom kit distributions.
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Step 4 -->
-                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-100 hover:bg-emerald-50/40 transition">
-                            <div class="h-7 w-7 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center text-xs shrink-0">
-                                4
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('admin.reports.index') }}" class="text-xs font-bold text-slate-900 hover:text-emerald-700 hover:underline block">
-                                    Review Impact &amp; Certifications
-                                </a>
-                                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                                    Audit assessment pass rates, teacher certificates, and student drill implementations.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 </x-layouts.admin>
