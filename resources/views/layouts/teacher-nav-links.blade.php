@@ -1,5 +1,4 @@
 @include('layouts.workspace-nav-links', [
-    'dashboardRoute' => 'teacher.dashboard',
     'sections' => [
         [
             'id' => 'training',

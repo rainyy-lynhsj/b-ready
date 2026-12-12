@@ -1,5 +1,4 @@
-﻿@include('layouts.workspace-nav-links', [
-    'dashboardRoute' => 'admin.dashboard',
+@include('layouts.workspace-nav-links', [
     'sections' => [
         [
             'id' => 'access',
@@ -10,27 +9,12 @@
             ],
         ],
         [
-            'id' => 'courses',
+            'id' => 'training',
             'heading' => 'Training oversight',
-            'label' => 'Courses',
+            'label' => 'Courses and workshops',
             'links' => [
                 ['label' => 'Course Management', 'route' => 'admin.courses.index', 'active' => ['admin.courses.*']],
-            ],
-        ],
-        [
-            'id' => 'workshops',
-            'heading' => '',
-            'label' => 'Workshops',
-            'links' => [
                 ['label' => 'Workshops', 'route' => 'admin.workshops.index', 'active' => ['admin.workshops.*']],
-            ],
-        ],
-        [
-            'id' => 'classroom',
-            'heading' => 'Classroom implementation',
-            'label' => 'Classroom Implementation',
-            'links' => [
-                ['label' => 'Teacher Implementations', 'route' => 'admin.implementations.index', 'active' => ['admin.implementations.*']],
             ],
         ],
         [

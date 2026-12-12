@@ -5,6 +5,7 @@
     <div class="bg-white border-b border-slate-200/80">
         <div class="w-full px-4 py-7 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
+                <a href="{{ route('admin.dashboard') }}" class="mb-2 inline-flex items-center text-xs font-semibold text-teal-800 hover:underline">&larr; Back to Dashboard</a>
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">System User Directory</h1>
                 <p class="text-sm text-slate-500 mt-1">Manage Teacher and Trainer accounts and send login credentials directly to their Gmail.</p>
             </div>
@@ -22,9 +23,57 @@
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
         @if (session('new_user_provisioned.mail_sent'))
-            <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900">
-                Invitation sent to {{ session('new_user_provisioned.email') }} via Brevo.
-            </p>
+            <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900">Invitation Submitted</p>
+        @elseif (session('new_user_provisioned'))
+            @php
+                $prov = session('new_user_provisioned');
+                $invLink = $prov['invitation_url'] ?? $prov['login_url'];
+                $gmailSubject = rawurlencode("Your Official B-READY DRR Account Invitation Link (" . ucfirst($prov['role']) . ")");
+                $gmailBody = rawurlencode(
+                    "Hello {$prov['name']},\n\n" .
+                    "Your B-READY Disaster Preparedness Portal account (" . ucfirst($prov['role']) . ") is ready!\n\n" .
+                    "Click your personal DRR Registration & Account Setup Link below to set your credentials and log in:\n" .
+                    "{$invLink}\n\n" .
+                    "Approved Gmail: {$prov['email']}\n" .
+                    "Portal Login URL: {$prov['login_url']}\n\n" .
+                    "Thank you,\nB-READY DRR Administration"
+                );
+                $gmailComposeUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" . rawurlencode($prov['email']) . "&su={$gmailSubject}&body={$gmailBody}";
+            @endphp
+            <div class="bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl p-5 shadow-xs space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">
+                            INVITATION LINK READY
+                        </span>
+                        <h3 class="text-base font-extrabold text-emerald-950 mt-1">
+                            Account setup for {{ $prov['name'] }} ({{ $prov['email'] }})
+                        </h3>
+                        <p class="text-xs text-emerald-800 mt-0.5">
+                            {{ $prov['mail_message'] }} You can copy the invitation link or open it in Gmail below.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <a href="{{ $gmailComposeUrl }}" target="_blank"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Open in Gmail &amp; Send Link</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
+                    <input type="text" readonly value="{{ $invLink }}"
+                           class="w-full text-xs font-mono text-slate-800 bg-transparent border-0 focus:ring-0">
+                    <button type="button"
+                            onclick="navigator.clipboard.writeText('{{ $invLink }}'); this.innerText='Copied Link!';"
+                            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer transition">
+                        Copy Invitation Link
+                    </button>
+                </div>
+            </div>
         @endif
 
         <!-- Stats Pill Counters -->

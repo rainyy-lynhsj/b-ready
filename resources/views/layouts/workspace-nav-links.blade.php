@@ -3,6 +3,7 @@
     $activeClasses = 'bg-emerald-50 text-emerald-800';
     $inactiveClasses = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900';
     $dashboardActive = request()->routeIs($dashboardRoute);
+    $profileActive = request()->routeIs('profile.*');
 @endphp
 
 <li>
@@ -22,9 +23,7 @@
     @endphp
 
     <li class="pt-4" x-data="{ open: @js($groupActive) }">
-        @if (filled($section['heading'] ?? null))
-            <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $section['heading'] }}</p>
-        @endif
+        <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $section['heading'] }}</p>
         <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-controls="{{ $groupId }}"
                 class="flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 {{ $groupActive ? 'text-emerald-800' : 'text-slate-700' }}">
             <svg class="h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform" :class="open ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,3 +49,13 @@
         </ul>
     </li>
 @endforeach
+
+<li class="border-t border-slate-100 pt-3 mt-4">
+    <a href="{{ route('profile.edit') }}" @if ($profileActive) aria-current="page" @endif
+       class="{{ $linkClasses }} {{ $profileActive ? $activeClasses : $inactiveClasses }}">
+        <svg class="h-4 w-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/>
+        </svg>
+        <span>My Profile</span>
+    </a>
+</li>
