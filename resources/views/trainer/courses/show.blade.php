@@ -113,7 +113,7 @@
         </div>
     </x-slot>
 
-    <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+    <div class="w-full px-4 sm:px-6 lg:px-6 mt-6 space-y-6">
 
             @if ($errors->any())
                 <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 shadow-sm">
@@ -166,8 +166,8 @@
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                <div class="lg:col-span-2 space-y-8">
+            <div class="grid grid-cols-1 gap-6 items-start xl:grid-cols-[minmax(0,1fr)_20rem]">
+                <div class="min-w-0 space-y-6">
                     <!-- Course Metadata Summary Grid -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-start gap-3.5">
@@ -234,15 +234,15 @@
                     </div>
                 @endif
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="text-xl font-bold text-slate-900 tracking-tight">Course Modules</h2>
                         <p class="text-sm text-slate-500 mt-0.5">Sequential learning units, training materials, and module quizzes.</p>
                     </div>
                     @if ($modules->isNotEmpty())
                         <a href="{{ route('trainer.modules.create', $moduleCreateRoute) }}"
-                           class="self-start rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
-                            Add module
+                           class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 hover:shadow-md">
+                            <span aria-hidden="true" class="text-base">+</span> Add module
                         </a>
                     @endif
                 </div>
@@ -257,7 +257,7 @@
                                     $moduleRoute['workshop_id'] = $workshop->id;
                                 }
                             @endphp
-                            <div id="module-{{ $module->id }}" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                            <div id="module-{{ $module->id }}" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-200 hover:border-emerald-200 hover:shadow-md">
                                 <!-- Module Card Header -->
                                 <div class="p-6 border-b border-slate-100 bg-slate-50/40 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                     <div class="space-y-2">
@@ -289,7 +289,7 @@
 
                                     <div class="flex items-center gap-2 shrink-0">
                                         <a href="{{ route('trainer.modules.edit', $moduleRoute) }}"
-                                           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-emerald-300 transition">
+                                           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 transition-all duration-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
                                             Edit
                                         </a>
                                         <form method="POST"
@@ -355,38 +355,87 @@
                                                         $materialRoute = $moduleRoute;
                                                         $materialRoute['materialId'] = $material->id;
                                                     @endphp
-                                                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
-                                                        <div class="min-w-0">
-                                                            <div class="flex items-center gap-2">
-                                                                <p class="text-sm font-semibold text-slate-900 truncate">{{ $material->title }}</p>
-                                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                                                    <div class="flex flex-col gap-4 p-5 text-sm transition-colors hover:bg-slate-50/70 lg:flex-row lg:items-start lg:justify-between">
+                                                        <div class="min-w-0 flex-1">
+                                                            <div class="flex flex-wrap items-start gap-2">
+                                                                <p class="text-base font-bold leading-6 text-slate-900">{{ $material->title }}</p>
+                                                                <span class="inline-flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
                                                                     {{ ucfirst(str_replace('_', ' ', $material->type)) }}
                                                                 </span>
                                                             </div>
                                                             @if ($material->description)
-                                                                <p class="text-xs text-slate-500 mt-1">{{ $material->description }}</p>
+                                                                <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $material->description }}</p>
+                                                            @else
+                                                                <p class="mt-2 text-sm italic text-slate-400">No description provided.</p>
                                                             @endif
+
+                                                            <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                                                                @if ($material->external_url)
+                                                                    <div class="min-w-0 sm:col-span-2">
+                                                                        <dt class="font-semibold text-slate-500">External URL</dt>
+                                                                        <dd class="mt-0.5 break-all text-slate-700">{{ $material->external_url }}</dd>
+                                                                    </div>
+                                                                @elseif ($material->file_path)
+                                                                    <div class="min-w-0 sm:col-span-2">
+                                                                        <dt class="font-semibold text-slate-500">Uploaded file</dt>
+                                                                        <dd class="mt-0.5 break-all text-slate-700">{{ basename($material->file_path) }}</dd>
+                                                                    </div>
+                                                                @else
+                                                                    <div class="sm:col-span-2">
+                                                                        <dt class="font-semibold text-slate-500">Source</dt>
+                                                                        <dd class="mt-0.5 text-slate-700">No file or external link was added.</dd>
+                                                                    </div>
+                                                                @endif
+                                                                @if ($material->created_at)
+                                                                    <div>
+                                                                        <dt class="font-semibold text-slate-500">Added</dt>
+                                                                        <dd class="mt-0.5 text-slate-700">{{ $material->created_at->format('M d, Y') }}</dd>
+                                                                    </div>
+                                                                @endif
+                                                            </dl>
+
+                                                                @if ($material->file_path && in_array($material->type, ['pdf', 'presentation'], true))
+                                                                    <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                                                        <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
+                                                                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                                                                                {{ $material->type === 'presentation' ? 'Presentation Preview' : 'PDF Preview' }}
+                                                                            </span>
+                                                                            <a href="{{ route('trainer.materials.view', $materialRoute) }}"
+                                                                               target="_blank"
+                                                                               rel="noopener noreferrer"
+                                                                               class="text-xs font-bold text-emerald-700 hover:text-emerald-900">
+                                                                                Open full screen
+                                                                            </a>
+                                                                        </div>
+                                                                        <iframe
+                                                                            src="{{ route('trainer.materials.view', $materialRoute) }}"
+                                                                            title="{{ $material->title }}"
+                                                                            loading="lazy"
+                                                                            class="h-[32rem] w-full border-0 bg-white"
+                                                                        ></iframe>
+                                                                    </div>
+                                                                @endif
                                                         </div>
 
-                                                        <div class="flex items-center gap-3 shrink-0">
+                                                        <div class="flex flex-wrap items-center gap-3 shrink-0 lg:justify-end">
                                                             @if ($material->external_url)
                                                                 <a href="{{ $material->external_url }}" target="_blank"
-                                                                   class="text-xs font-semibold text-emerald-600 hover:text-emerald-800">
+                                                                   class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
                                                                     Open Link
                                                                 </a>
                                                             @elseif ($material->file_path)
                                                                 <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer"
-                                                                   class="text-xs font-semibold text-emerald-600 hover:text-emerald-800">
+                                                                   class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
                                                                     View File
                                                                 </a>
                                                                 <a href="{{ route('trainer.materials.download', $materialRoute) }}"
-                                                                   class="text-xs font-semibold text-emerald-600 hover:text-emerald-800">
+                                                                   class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
                                                                     Download
                                                                 </a>
                                                             @endif
 
                                                             <a href="{{ route('trainer.materials.edit', $materialRoute) }}"
-                                                               class="text-xs font-semibold text-slate-600 hover:text-slate-900">
+                                                               class="text-sm font-semibold text-slate-700 hover:text-slate-900">
                                                                 Edit
                                                             </a>
 
@@ -395,7 +444,7 @@
                                                                   onsubmit="return confirm('Delete this training material?');">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800">
+                                                                <button type="submit" class="text-sm font-semibold text-red-700 hover:text-red-900">
                                                                     Delete
                                                                 </button>
                                                             </form>
@@ -418,18 +467,18 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center shadow-sm">
-                        <div class="mx-auto w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="min-h-72 rounded-2xl border-2 border-dashed border-emerald-200 bg-white px-6 py-16 text-center shadow-xs sm:px-10">
+                        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-600 shadow-sm">
+                            <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                             </svg>
                         </div>
-                        <h3 class="text-base font-bold text-slate-900">No modules yet</h3>
-                        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                        <h3 class="text-lg font-bold text-slate-900">No modules yet</h3>
+                        <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
                             Start building this course by adding your first module, uploading materials, and publishing its module quiz.
                         </p>
                         <a href="{{ route('trainer.modules.create', $moduleCreateRoute) }}"
-                           class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 shadow-sm transition">
+                           class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md">
                             + Add Your First Module
                         </a>
                     </div>

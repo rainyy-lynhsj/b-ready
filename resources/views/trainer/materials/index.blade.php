@@ -57,12 +57,19 @@
                                     'workshop_id' => $workshop->id,
                                 ];
                             @endphp
-                            <li class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                                <div class="min-w-0">
-                                    <h3 class="truncate text-sm font-semibold text-slate-900">{{ $material->title }}</h3>
-                                    <p class="mt-1 text-xs capitalize text-slate-500">{{ str_replace('_', ' ', $material->type) }}</p>
+                            <li class="flex flex-col gap-4 px-5 py-5 text-sm lg:flex-row lg:items-start lg:justify-between">
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-base font-bold text-slate-900">{{ $material->title }}</h3>
+                                    <p class="mt-1 text-sm font-semibold capitalize text-slate-500">{{ str_replace('_', ' ', $material->type) }}</p>
                                     @if ($material->description)
-                                        <p class="mt-1 text-sm text-slate-600">{{ $material->description }}</p>
+                                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $material->description }}</p>
+                                    @else
+                                        <p class="mt-2 text-sm italic text-slate-400">No description provided.</p>
+                                    @endif
+                                    @if ($material->external_url)
+                                        <p class="mt-2 break-all text-sm leading-6 text-slate-700"><span class="font-semibold text-slate-500">External URL:</span> {{ $material->external_url }}</p>
+                                    @elseif ($material->file_path)
+                                        <p class="mt-2 break-all text-sm leading-6 text-slate-700"><span class="font-semibold text-slate-500">Uploaded file:</span> {{ basename($material->file_path) }}</p>
                                     @endif
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">

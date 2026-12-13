@@ -42,11 +42,11 @@
         </div>
     </x-slot>
 
-    <div class="w-full px-4 sm:px-6 lg:px-8 mt-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <div class="w-full px-4 sm:px-6 lg:px-6 mt-6 pb-10">
+        <div class="grid grid-cols-1 gap-6 items-start xl:grid-cols-[minmax(0,1fr)_20rem]">
 
                 <!-- Main Form (2 cols) -->
-                <div class="lg:col-span-2 space-y-6">
+                <div class="min-w-0 space-y-6">
 
                     @if ($errors->any())
                         <div class="rounded-2xl bg-red-50 border border-red-200 p-4 shadow-xs">
@@ -75,7 +75,7 @@
                         @endif
 
                         <!-- Card 1: Module Essentials -->
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-6 transition-all duration-200 hover:border-emerald-200">
                             <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-xs">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@
                                     value="{{ old('title') }}"
                                     required
                                     placeholder="e.g. Understanding Seismic Risks & Classroom Safety"
-                                    class="block w-full rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 placeholder:text-slate-400 transition"
+                                    class="block w-full resize-none overflow-hidden rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm hover:border-emerald-300 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 py-3 px-4 placeholder:text-slate-400 transition-all duration-200"
                                 >
                             </div>
 
@@ -113,13 +113,13 @@
                                     rows="4"
                                     required
                                     placeholder="Describe the topics, drills, and preparedness activities covered in this module."
-                                    class="block w-full rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 placeholder:text-slate-400 transition"
+                                    class="block w-full resize-none overflow-hidden rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm hover:border-emerald-300 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 py-3 px-4 placeholder:text-slate-400 transition-all duration-200"
                                 >{{ old('description') }}</textarea>
                             </div>
                         </div>
 
                         <!-- Card 2: Learning Objectives -->
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-6 transition-all duration-200 hover:border-emerald-200">
                             <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,7 +148,7 @@
                         </div>
 
                         <!-- Card 3: Duration, Order & Requirement -->
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-6 transition-all duration-200 hover:border-emerald-200">
                             <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-xs">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -161,12 +161,12 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <div>
+                            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                                <div class="min-w-0">
                                     <label for="estimated_duration" class="block text-sm font-semibold text-slate-800 mb-1.5">
                                         Estimated Duration <span class="text-red-500">*</span>
                                     </label>
-                                    <div class="flex rounded-xl shadow-xs">
+                                    <div class="flex min-w-0 rounded-xl shadow-xs">
                                         <input
                                             type="number"
                                             id="estimated_duration"
@@ -175,33 +175,28 @@
                                             min="1"
                                             required
                                             placeholder="30"
-                                            class="block w-full rounded-l-xl border-slate-300 text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 transition"
+                                            class="block min-w-0 flex-1 rounded-l-xl border-slate-300 text-slate-900 text-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 py-3 px-4 transition-all duration-200"
                                         >
-                                        <span class="inline-flex items-center px-3.5 rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 text-slate-600 text-xs font-semibold">
+                                        <span class="inline-flex shrink-0 items-center px-3.5 rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 text-slate-600 text-xs font-semibold">
                                             Minutes
                                         </span>
                                     </div>
                                 </div>
 
-                                <div>
+                                <div class="min-w-0">
                                     <label for="sequence" class="block text-sm font-semibold text-slate-800 mb-1.5">
                                         Module Order <span class="text-red-500">*</span>
                                     </label>
-                                    <div class="flex rounded-xl shadow-xs">
-                                        <span class="inline-flex items-center px-3.5 rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 text-slate-600 text-xs font-semibold">
-                                            #
-                                        </span>
-                                        <input
-                                            type="number"
-                                            id="sequence"
-                                            name="sequence"
-                                            value="{{ old('sequence', ($course->modules()->max('sequence') ?? 0) + 1) }}"
-                                            min="1"
-                                            required
-                                            class="block w-full rounded-r-xl border-slate-300 text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 transition"
-                                        >
-                                    </div>
-                                    <p class="mt-1 text-xs text-slate-500">Order in which teachers unlock modules.</p>
+                                    <input
+                                        type="number"
+                                        id="sequence"
+                                        name="sequence"
+                                        value="{{ old('sequence', ($course->modules()->max('sequence') ?? 0) + 1) }}"
+                                        min="1"
+                                        required
+                                        class="block w-full min-w-0 rounded-xl border-slate-300 text-slate-900 text-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 py-3 px-4 transition-all duration-200"
+                                    >
+                                    <p class="mt-1.5 text-xs text-slate-500">Order in which teachers unlock modules.</p>
                                 </div>
                             </div>
 
@@ -222,10 +217,10 @@
                         </div>
 
                         <!-- Bottom Actions -->
-                        <div class="flex items-center justify-between gap-4 pt-2">
+                        <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
                             <a
                                 href="{{ $workshop ? route('trainer.courses.show', ['id' => $course->id, 'workshop_id' => $workshop->id]) : route('trainer.courses.show', $course->id) }}"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition shadow-xs"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-xs transition-all duration-200 hover:border-slate-400 hover:bg-slate-50 sm:w-auto"
                             >
                                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -235,7 +230,7 @@
 
                             <button
                                 type="submit"
-                                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-sm shadow-emerald-600/30 transition transform active:scale-95"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md active:scale-[0.98] sm:w-auto"
                             >
                                 <span>Create Module &amp; Continue</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

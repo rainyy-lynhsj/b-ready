@@ -157,8 +157,8 @@
 
                     <div>
                         <label for="description" class="block text-sm font-semibold text-slate-800 mb-1.5">Instructions</label>
-                        <textarea id="description" name="description" rows="2"
-                            class="block w-full rounded-xl border-slate-300 shadow-xs text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5">{{ old('description', $quiz->description) }}</textarea>
+                        <textarea id="description" name="description" rows="2" draggable="false"
+                            class="block w-full resize-none overflow-hidden rounded-xl border-slate-300 shadow-xs text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5">{{ old('description', $quiz->description) }}</textarea>
                     </div>
 
                     <div class="grid gap-5 sm:grid-cols-3">
@@ -226,8 +226,8 @@
 
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Question text</label>
-                                    <textarea name="questions[{{ $questionIndex }}][question_text]" rows="2" required
-                                        class="block w-full rounded-xl border-slate-300 bg-white shadow-xs text-sm focus:border-emerald-500 focus:ring-emerald-500/20">{{ $question['question_text'] ?? '' }}</textarea>
+                                    <textarea name="questions[{{ $questionIndex }}][question_text]" rows="3" required draggable="false"
+                                        class="quiz-auto-grow block w-full resize-none overflow-hidden [field-sizing:content] rounded-xl border-slate-300 bg-white shadow-xs text-sm leading-6 focus:border-emerald-500 focus:ring-emerald-500/20">{{ $question['question_text'] ?? '' }}</textarea>
                                 </div>
 
                                 <div data-question-type="multiple_choice" class="question-type-fields grid gap-3 sm:grid-cols-2">
@@ -256,8 +256,8 @@
 
                                 <div data-question-type="fill_blank" class="question-type-fields">
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Accepted answers</label>
-                                    <textarea name="questions[{{ $questionIndex }}][accepted_answers]" rows="3" placeholder="One accepted answer per line"
-                                        class="block w-full rounded-xl border-slate-300 bg-white shadow-xs text-sm focus:border-emerald-500">{{ $question['accepted_answers'] ?? '' }}</textarea>
+                                    <textarea name="questions[{{ $questionIndex }}][accepted_answers]" rows="3" placeholder="One accepted answer per line" draggable="false"
+                                        class="quiz-auto-grow block w-full resize-none overflow-hidden [field-sizing:content] rounded-xl border-slate-300 bg-white shadow-xs text-sm leading-6 focus:border-emerald-500">{{ $question['accepted_answers'] ?? '' }}</textarea>
                                     <p class="mt-1 text-xs text-slate-500">Learner answers ignore case and extra spaces. Add alternate correct spellings on separate lines.</p>
                                 </div>
                             </fieldset>
@@ -307,7 +307,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Question text</label>
-                        <textarea name="questions[__QUESTION__][question_text]" rows="2" required class="block w-full rounded-xl border-slate-300 bg-white shadow-xs text-sm focus:border-emerald-500 focus:ring-emerald-500/20"></textarea>
+                        <textarea name="questions[__QUESTION__][question_text]" rows="3" required draggable="false" class="quiz-auto-grow block w-full resize-none overflow-hidden [field-sizing:content] rounded-xl border-slate-300 bg-white shadow-xs text-sm leading-6 focus:border-emerald-500 focus:ring-emerald-500/20"></textarea>
                     </div>
                     <div data-question-type="multiple_choice" class="question-type-fields grid gap-3 sm:grid-cols-2">
                         @foreach (range(0, 3) as $choiceIndex)
@@ -326,7 +326,7 @@
                     </div>
                     <div data-question-type="fill_blank" class="question-type-fields hidden">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Accepted answers</label>
-                        <textarea name="questions[__QUESTION__][accepted_answers]" rows="3" disabled placeholder="One accepted answer per line" class="block w-full rounded-xl border-slate-300 bg-white shadow-xs text-sm focus:border-emerald-500"></textarea>
+                        <textarea name="questions[__QUESTION__][accepted_answers]" rows="3" disabled placeholder="One accepted answer per line" draggable="false" class="quiz-auto-grow block w-full resize-none overflow-hidden [field-sizing:content] rounded-xl border-slate-300 bg-white shadow-xs text-sm leading-6 focus:border-emerald-500"></textarea>
                         <p class="mt-1 text-xs text-slate-500">Add alternate correct answers on separate lines.</p>
                     </div>
                 </fieldset>
@@ -370,7 +370,17 @@
             document.getElementById('add-question').addEventListener('click', () => {
                 const html = template.innerHTML.replaceAll('_QUESTION_', String(questionIndex++));
                 questions.insertAdjacentHTML('beforeend', html);
-                updateQuestionType(questions.lastElementChild);
+                const addedQuestion = questions.lastElementChild;
+                updateQuestionType(addedQuestion);
+                addedQuestion.querySelectorAll('textarea').forEach((textarea) => {
+                    textarea.style.resize = 'none';
+                    textarea.style.overflow = 'hidden';
+                    textarea.setAttribute('draggable', 'false');
+                    requestAnimationFrame(() => {
+                        textarea.style.height = 'auto';
+                        textarea.style.height = `${textarea.scrollHeight}px`;
+                    });
+                });
             });
 
             questions.addEventListener('click', (event) => {

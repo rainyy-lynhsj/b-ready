@@ -115,14 +115,14 @@ class ModuleQuizController extends Controller
                     'question_text' => $questionData['question_text'],
                     'question_type' => $questionData['type'],
                     'points' => $questionData['points'],
-                    'sequence' => $questionIndex + 1,
+                    'sequence' => (int) $questionIndex + 1,
                 ]);
 
                 foreach ($questionData['choices'] as $choiceIndex => $choiceData) {
                     $question->choices()->create([
                         'choice_text' => $choiceData['text'],
                         'is_correct' => $choiceData['is_correct'],
-                        'sequence' => $choiceIndex + 1,
+                        'sequence' => (int) $choiceIndex + 1,
                     ]);
                 }
             }
@@ -187,14 +187,14 @@ class ModuleQuizController extends Controller
                     'question_text' => $questionData['question'],
                     'question_type' => $questionData['type'],
                     'points' => $questionData['points'],
-                    'sequence' => $questionIndex + 1,
+                    'sequence' => (int) $questionIndex + 1,
                 ]);
 
                 foreach ($questionData['options'] as $choiceIndex => $choiceText) {
                     $question->choices()->create([
                         'choice_text' => $choiceText,
                         'is_correct' => in_array($choiceText, $questionData['accepted_answers'], true),
-                        'sequence' => $choiceIndex + 1,
+                        'sequence' => (int) $choiceIndex + 1,
                     ]);
                 }
             }
@@ -411,7 +411,9 @@ class ModuleQuizController extends Controller
      */
     private function normalizeQuestions(array $questions): array
     {
-        foreach ($questions as $index => &$question) {
+        $normalized = [];
+
+        foreach (array_values($questions) as $index => $question) {
             $rawChoices = $question['choices'] ?? [];
             $question['choices'] = [];
 
@@ -471,9 +473,8 @@ class ModuleQuizController extends Controller
                     $question['choices'][] = ['text' => $answer, 'is_correct' => true];
                 }
             }
+            $normalized[] = $question;
         }
-        unset($question);
-
-        return $questions;
+        return $normalized;
     }
 }
