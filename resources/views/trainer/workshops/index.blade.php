@@ -2,12 +2,18 @@
     <x-slot name="title">Workshops — B-READY</x-slot>
 
     <div class="bready-page-header">
-        <div class="flex w-full flex-col justify-between gap-5 px-4 py-7 sm:flex-row sm:items-end sm:px-6 lg:px-8">
+        <div class="flex w-full flex-col justify-between gap-5 px-4 py-7 sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Training management</p>
                 <h1 class="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-950">Workshops</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Create training sessions, manage participants, and monitor progress.</p>
             </div>
+            <a href="{{ route('trainer.workshops.create') }}" class="bready-primary-button w-full shrink-0 sm:w-auto">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/>
+                </svg>
+                Create workshop
+            </a>
         </div>
     </div>
 
@@ -30,7 +36,6 @@
                 </div>
                 <h2 class="mt-5 text-lg font-extrabold text-slate-950">No workshops yet</h2>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Create a workshop and attach a course to begin participant registration and progress monitoring.</p>
-                <a href="{{ route('trainer.workshops.create') }}" class="bready-primary-button mt-5">Create workshop</a>
             </section>
         @else
             @php
@@ -57,7 +62,7 @@
                 </div>
             </section>
 
-            <section class="grid grid-cols-1 gap-5 xl:grid-cols-2" aria-label="Workshop list">
+            <section class="grid grid-cols-1 gap-5" aria-label="Workshop list">
                 @foreach ($workshops as $workshop)
                     @php
                         [$badgeClass, $dotClass] = match ($workshop->status) {
@@ -71,7 +76,7 @@
                     @endphp
 
                     <article class="bready-card bready-card-hover group overflow-hidden">
-                        <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-5">
+                        <div class="border-b border-slate-100 px-5 py-5">
                             <div class="min-w-0">
                                 <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold {{ $badgeClass }}">
                                     <span class="h-1.5 w-1.5 rounded-full {{ $dotClass }}"></span>
@@ -82,9 +87,6 @@
                                 </h2>
                                 <p class="mt-1 line-clamp-2 text-sm leading-6 text-slate-500">{{ $workshop->description ?: 'No description provided.' }}</p>
                             </div>
-                            <a href="{{ route('trainer.workshops.show', $workshop) }}" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" aria-label="Open {{ $workshop->title }}">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </a>
                         </div>
 
                         <div class="grid grid-cols-2 gap-px bg-slate-100">

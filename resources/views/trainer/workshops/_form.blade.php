@@ -76,8 +76,9 @@
                     name="description"
                     rows="3"
                     maxlength="10000"
+                    draggable="false"
                     placeholder="Provide details about the workshop venue, logistics, expectations, or pre-requisite preparation."
-                    class="block w-full rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 placeholder:text-slate-400 transition"
+                    class="block w-full resize-none overflow-hidden rounded-xl border-slate-300 shadow-xs text-slate-900 text-sm focus:border-emerald-500 focus:ring-emerald-500/20 py-2.5 px-3.5 placeholder:text-slate-400 transition"
                 >{{ old('description', $workshop?->description) }}</textarea>
                 @error('description')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
@@ -370,6 +371,16 @@
     const previewModules = document.getElementById('previewModulesCount');
     const previewDuration = document.getElementById('previewDuration');
     const previewNote = document.getElementById('previewReadinessNote');
+    const workshopDescription = document.getElementById('description');
+
+    function resizeWorkshopDescription() {
+        workshopDescription.style.height = 'auto';
+        workshopDescription.style.height = `${workshopDescription.scrollHeight}px`;
+    }
+
+    workshopDescription.addEventListener('input', resizeWorkshopDescription);
+    window.addEventListener('resize', resizeWorkshopDescription);
+    requestAnimationFrame(resizeWorkshopDescription);
 
     function updateWorkshopCourseState() {
         const selectedCourse = workshopCourse.selectedOptions[0];

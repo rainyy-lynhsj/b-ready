@@ -33,11 +33,12 @@ class WorkshopController extends Controller
         $this->authorizeTrainer($workshop);
 
         $workshop->load([
-            'course.modules.quiz.questions',
-            'modules.quiz.questions',
+            'course.modules.quiz.questions.choices',
+            'modules.quiz.questions.choices',
             'workshopTeachers.teacher',
             'certifications.teacher',
             'classroomPackage.materials',
+            'assessment.questions.choices',
         ]);
 
         $modules = $workshop->ordered_modules->unique('id')->values();
@@ -204,7 +205,7 @@ class WorkshopController extends Controller
         );
 
         return redirect()
-            ->route('trainer.workshops.show', $workshop)
+            ->route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'participants'])
             ->with('success', $teacher->name.' was invited to this workshop.');
     }
 
@@ -229,7 +230,7 @@ class WorkshopController extends Controller
         );
 
         return redirect()
-            ->route('trainer.workshops.show', $workshop)
+            ->route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package'])
             ->with('success', 'Classroom package saved.');
     }
 
@@ -267,7 +268,7 @@ class WorkshopController extends Controller
         ]);
 
         return redirect()
-            ->route('trainer.workshops.show', $workshop)
+            ->route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package'])
             ->with('success', 'Classroom material added to package.');
     }
 
@@ -285,7 +286,7 @@ class WorkshopController extends Controller
         $material->delete();
 
         return redirect()
-            ->route('trainer.workshops.show', $workshop)
+            ->route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package'])
             ->with('success', 'Classroom material removed.');
     }
 

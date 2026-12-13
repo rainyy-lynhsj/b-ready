@@ -37,7 +37,7 @@
                 'Workshops' => $workshops->count(),
                 'Assessment attempts' => $totalTakers,
                 'Passed attempts' => $passedCount,
-                'Assessment pass rate' => $totalTakers > 0 ? $passingRate.'%' : 'No attempts',
+                'Assessment pass rate' => $passingRate.'%',
             ] as $label => $value)
                 <div class="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
                     <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ $label }}</dt>

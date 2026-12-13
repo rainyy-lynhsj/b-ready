@@ -8,7 +8,11 @@ test('login screen can be rendered', function () {
 
     $response->assertOk()
         ->assertSee('images/b-ready-logo.png')
-        ->assertSee('Welcome back');
+        ->assertSee('Welcome back')
+        ->assertSee('Prepare today.')
+        ->assertSee('Protect tomorrow.')
+        ->assertSee('B-READY Account')
+        ->assertSee('lg:grid-cols-[minmax(0,1fr)_minmax(360px,27.5vw)]', false);
 });
 
 test('homepage sends guests directly to login', function () {

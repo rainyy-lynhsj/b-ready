@@ -2,7 +2,7 @@
     <x-slot name="title">Create Workshop — B-READY</x-slot>
 
     <div class="bready-page-header">
-        <div class="bready-page-shell flex flex-col justify-between gap-5 py-7 sm:flex-row sm:items-end">
+        <div class="flex w-full flex-col justify-between gap-5 px-4 py-7 sm:flex-row sm:items-end sm:px-6 lg:px-8">
             <div>
                 <nav class="mb-2 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
                     <a href="{{ route('trainer.workshops.index') }}" class="font-semibold hover:text-emerald-700">Workshops</a>
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <div class="bready-page-shell mt-6">
+    <div class="mt-6 w-full px-4 sm:px-6 lg:px-8">
         <form method="POST" action="{{ route('trainer.workshops.store') }}">
             @include('trainer.workshops._form', ['workshop' => null])
         </form>

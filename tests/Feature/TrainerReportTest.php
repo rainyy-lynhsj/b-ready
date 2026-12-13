@@ -62,3 +62,17 @@ test('teachers cannot access trainer report routes', function () {
         ->get(route('trainer.reports.show', 'progress'))
         ->assertForbidden();
 });
+
+test('trainer report pass rate displays zero when no assessments have been attempted', function () {
+    $trainer = User::factory()->create([
+        'role' => 'trainer',
+        'email_verified_at' => now(),
+    ]);
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.reports'))
+        ->assertOk()
+        ->assertSee('Assessment pass rate')
+        ->assertSee('0%')
+        ->assertDontSee('No attempts');
+});

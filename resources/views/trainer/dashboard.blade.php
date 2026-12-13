@@ -2,29 +2,13 @@
     <x-slot name="title">Trainer Dashboard</x-slot>
 
     <div class="bg-white border-b border-slate-200/80">
-        <div class="flex w-full flex-col gap-5 px-4 py-7 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div class="w-full px-4 py-7 sm:px-6 lg:px-8">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Trainer</p>
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Dashboard</h1>
                 <p class="mt-2 max-w-2xl text-sm text-slate-600">
                     Manage courses, workshops, and teacher training activity.
                 </p>
-            </div>
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ isset($courses) && $courses->isNotEmpty() ? route('trainer.modules.create', $courses->first()->id) : route('trainer.courses.create') }}"
-                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    Create module
-                </a>
-                <a href="{{ route('trainer.workshops.create') }}"
-                   class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z"/>
-                    </svg>
-                    Schedule workshop
-                </a>
             </div>
         </div>
     </div>
@@ -119,7 +103,7 @@
             </div>
         </div>
 
-        <div class="grid items-start gap-6 2xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div class="w-full space-y-6" aria-label="Recent training activity">
             <!-- Main Courses Table Preview -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-4">

@@ -24,6 +24,9 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->assertSee('Comprehensive Typhoon & Flood Safety Workshop')
         ->assertSee('Open workshop')
         ->assertSee(route('trainer.workshops.show', Workshop::where('title', 'Comprehensive Typhoon & Flood Safety Workshop')->firstOrFail()), false)
+        ->assertSee('Create workshop')
+        ->assertSee('href="'.route('trainer.workshops.create').'"', false)
+        ->assertSee('class="grid grid-cols-1 gap-5" aria-label="Workshop list"', false)
         ->assertSee('href="'.route('trainer.courses.index').'"', false)
         ->assertDontSee('href="'.route('trainer.modules.index').'"', false)
         ->assertDontSee('Delete this workshop')
@@ -36,7 +39,12 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->get(route('trainer.workshops.create'))
         ->assertOk()
         ->assertSee('Create Workshop')
-        ->assertSee($course->title);
+        ->assertSee($course->title)
+        ->assertSee('class="mt-6 w-full px-4 sm:px-6 lg:px-8"', false)
+        ->assertSee('class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"', false)
+        ->assertSee('draggable="false"', false)
+        ->assertSee('resize-none overflow-hidden', false)
+        ->assertSee('requestAnimationFrame(resizeWorkshopDescription)', false);
 
     $start = now()->addDays(10)->startOfHour();
     $this->actingAs($trainer)
@@ -69,17 +77,46 @@ test('trainers can manage their workshops from the trainer portal', function () 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.edit', $workshop))
         ->assertOk()
-        ->assertSee('Edit Workshop');
+        ->assertSee('Edit Workshop')
+        ->assertSee('class="mt-6 w-full px-4 sm:px-6 lg:px-8"', false)
+        ->assertSee('class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"', false);
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.show', $workshop))
         ->assertOk()
         ->assertSee('Workshop sections')
+        ->assertSee('xl:flex-nowrap', false)
         ->assertSee(route('trainer.workshops.show', $workshop).'?section=course#course-content', false)
         ->assertSee(route('trainer.workshops.show', $workshop).'?section=participants#participants', false)
+        ->assertSee(route('trainer.workshops.show', $workshop).'?section=package#classroom-package', false)
+        ->assertSee('Workshop Readiness')
+        ->assertSee('Manage Package')
+        ->assertSee('Manage Participants')
         ->assertSee('id="course-content"', false)
+        ->assertDontSee('Save Package Details')
+        ->assertDontSee('Invite Teacher');
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package']))
+        ->assertOk()
         ->assertSee('id="classroom-package"', false)
-        ->assertSee('id="participants"', false);
+        ->assertSee('Save Package Details')
+        ->assertSee('Upload Material')
+        ->assertDontSee('Invite Teacher');
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'participants']))
+        ->assertOk()
+        ->assertSee('id="participants"', false)
+        ->assertSee('Invite Teacher')
+        ->assertDontSee('Save Package Details');
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'course']))
+        ->assertOk()
+        ->assertSee('Attached Course')
+        ->assertSee('Open Course Manager')
+        ->assertDontSee('Save Package Details');
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.assessment.edit', $workshop))
@@ -96,18 +133,56 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->assertSee('Workshop sections');
 });
 
-test('trainer dashboard provides module and workshop shortcuts and recent training activity', function () {
+test('workshop overview separates registration, schedule, and enrolled teacher status', function () {
+    $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
+    $course = Course::where('title', 'School Earthquake & Fire Readiness Protocol')->firstOrFail();
+    $workshop = Workshop::create([
+        'course_id' => $course->id,
+        'trainer_id' => $trainer->id,
+        'title' => 'Past Published Workshop',
+        'description' => 'Workshop description shown in the overview.',
+        'start_date' => now()->subDays(5),
+        'end_date' => now()->subDays(2),
+        'registration_deadline' => now()->subDays(6),
+        'status' => 'published',
+    ]);
+
+    $registeredTeacher = User::factory()->create(['role' => 'teacher']);
+    $invitedTeacher = User::factory()->create(['role' => 'teacher']);
+    $workshop->workshopTeachers()->create([
+        'teacher_id' => $registeredTeacher->id,
+        'status' => 'registered',
+        'joined_at' => now()->subDays(7),
+    ]);
+    $workshop->workshopTeachers()->create([
+        'teacher_id' => $invitedTeacher->id,
+        'status' => 'invited',
+    ]);
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.workshops.show', $workshop))
+        ->assertOk()
+        ->assertSee('Workshop description shown in the overview.')
+        ->assertSee('Published')
+        ->assertSee('Completed')
+        ->assertSee('Registration Closed')
+        ->assertSee('<span class="text-3xl font-extrabold text-slate-900">1</span>', false);
+});
+
+test('trainer dashboard shows stacked recent activity without quick-action buttons', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
 
     $this->actingAs($trainer)
         ->get(route('trainer.dashboard'))
         ->assertOk()
         ->assertSee('Manage courses, workshops, and teacher training activity.')
-        ->assertSee('Create module')
-        ->assertSee('Schedule workshop')
-        ->assertSee(route('trainer.workshops.create'), false)
+        ->assertDontSee('Create module')
+        ->assertDontSee('Schedule workshop')
+        ->assertDontSee(route('trainer.workshops.create'), false)
         ->assertSee('Recent courses')
         ->assertSee('Recent workshops')
+        ->assertSee('class="w-full space-y-6" aria-label="Recent training activity"', false)
+        ->assertSeeInOrder(['Recent courses', 'Recent workshops'])
         ->assertSee('Comprehensive Typhoon & Flood Safety Workshop')
         ->assertSee(route('trainer.reports'), false)
         ->assertSee(route('trainer.certificates.pending'), false)
@@ -247,7 +322,7 @@ test('trainers can publish a ready draft workshop in one click and manage its cl
             'description' => 'Ready for teachers',
             'is_published' => '1',
         ])
-        ->assertRedirect(route('trainer.workshops.show', $workshop));
+        ->assertRedirect(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package']));
 
     $this->actingAs($trainer)
         ->post(route('trainer.workshops.package.materials.store', $workshop), [
@@ -256,7 +331,7 @@ test('trainers can publish a ready draft workshop in one click and manage its cl
             'description' => 'Step-by-step instructions',
             'file' => UploadedFile::fake()->create('drill-guide.pdf', 100, 'application/pdf'),
         ])
-        ->assertRedirect(route('trainer.workshops.show', $workshop));
+        ->assertRedirect(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package']));
 
     $this->assertDatabaseHas('classroom_packages', [
         'workshop_id' => $workshop->id,
@@ -279,7 +354,7 @@ test('trainers can unpublish workshops and invite existing teachers without dupl
         ->post(route('trainer.workshops.participants.store', $workshop), [
             'teacher_id' => $teacher->id,
         ])
-        ->assertRedirect(route('trainer.workshops.show', $workshop));
+        ->assertRedirect(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'participants']));
 
     $this->assertDatabaseHas('workshop_teachers', [
         'workshop_id' => $workshop->id,
@@ -291,7 +366,7 @@ test('trainers can unpublish workshops and invite existing teachers without dupl
         ->post(route('trainer.workshops.participants.store', $workshop), [
             'teacher_id' => $teacher->id,
         ])
-        ->assertRedirect(route('trainer.workshops.show', $workshop));
+        ->assertRedirect(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'participants']));
 
     expect($workshop->workshopTeachers()
         ->where('teacher_id', $teacher->id)
@@ -338,6 +413,14 @@ test('flat trainer navigation keeps workshop course modules and scoped materials
         ->assertDontSee('aria-label="Toggle Workshops"', false)
         ->assertSee($workshop->course->title)
         ->assertSee($module->title)
+        ->assertSee(route('trainer.workshops.show', [
+            'workshop' => $workshop,
+            'section' => 'course',
+        ]), false);
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'course']))
+        ->assertOk()
         ->assertSee(route('trainer.courses.show', [
             'id' => $workshop->course->id,
             'workshop_id' => $workshop->id,
@@ -436,7 +519,7 @@ test('workshop details and materials follow explicit workshop module assignments
     ]);
 
     $this->actingAs($trainer)
-        ->get(route('trainer.workshops.show', $workshop))
+        ->get(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'course']))
         ->assertOk()
         ->assertSee($assignedModule->title)
         ->assertDontSee($unassignedModule->title)
