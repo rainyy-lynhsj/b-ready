@@ -112,6 +112,88 @@ class Course extends Model
     }
 
     /**
+     * Determine whether the complete course is ready to be published.
+     */
+    public function isPublicationReady(): bool
+    {
+        if (! filled($this->title)
+            || ! filled($this->description)
+            || ! filled($this->learning_objectives)
+            || ! filled($this->target_participants)
+            || (int) $this->estimated_duration < 1
+        ) {
+            return false;
+        }
+
+        $modules = $this->modules()
+            ->with(['quiz.questions.choices', 'materials'])
+            ->get();
+
+        if ($modules->isEmpty()) {
+            return false;
+        }
+
+        return $modules->every(function (Module $module): bool {
+            if (! filled($module->title)
+                || ! filled($module->description)
+                || ! filled($module->learning_objectives)
+                || (int) $module->estimated_duration < 1
+                || $module->materials->isEmpty()
+            ) {
+                return false;
+            }
+
+            return $this->isModuleQuizReady($module);
+        });
+    }
+
+    /**
+     * Return a human-readable list of items preventing publication.
+     */
+    public function publicationMissingItems(): array
+    {
+        $missing = [];
+
+        if (! filled($this->title) || ! filled($this->description)
+            || ! filled($this->learning_objectives) || ! filled($this->target_participants)
+            || (int) $this->estimated_duration < 1
+        ) {
+            $missing[] = 'Complete the course details.';
+        }
+
+        $modules = $this->modules()
+            ->with(['quiz.questions.choices', 'materials'])
+            ->get();
+
+        if ($modules->isEmpty()) {
+            $missing[] = 'Add at least one course module.';
+            return $missing;
+        }
+
+        foreach ($modules as $module) {
+            $moduleLabel = filled($module->title) ? $module->title : 'Unnamed module';
+
+            if (! filled($module->description)) {
+                $missing[] = $moduleLabel . ': add a module description.';
+            }
+            if (! filled($module->learning_objectives)) {
+                $missing[] = $moduleLabel . ': add learning objectives.';
+            }
+            if ((int) $module->estimated_duration < 1) {
+                $missing[] = $moduleLabel . ': set an estimated duration.';
+            }
+            if ($module->materials->isEmpty()) {
+                $missing[] = $moduleLabel . ': add at least one training material.';
+            }
+            if (! $this->isModuleQuizReady($module)) {
+                $missing[] = $moduleLabel . ': add complete quiz questions and answers.';
+            }
+        }
+
+        return array_values(array_unique($missing));
+    }
+
+    /**
      * Return modules whose quiz is missing, unpublished, or has incomplete questions.
      *
      * @return \Illuminate\Support\Collection<int, Module>

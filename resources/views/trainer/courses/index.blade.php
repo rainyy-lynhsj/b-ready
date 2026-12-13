@@ -34,6 +34,28 @@
         @endif
 
         @if ($courses->isNotEmpty())
+            <div x-data="{ search: '', status: 'all' }" class="space-y-4">
+                <div class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                    <label for="course-search" class="relative block w-full sm:max-w-md">
+                        <svg class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="course-search" type="search" x-model="search"
+                               placeholder="Search courses by title..."
+                               class="w-full rounded-xl border-slate-300 py-2.5 pl-10 pr-3 text-sm shadow-xs focus:border-emerald-500 focus:ring-emerald-500/20">
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <label for="course-status-filter" class="text-xs font-bold text-slate-500">Status</label>
+                        <select id="course-status-filter" x-model="status"
+                                class="rounded-xl border-slate-300 py-2 text-xs font-semibold text-slate-700 shadow-xs focus:border-emerald-500 focus:ring-emerald-500/20">
+                            <option value="all">All courses</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                            <option value="unpublished">Unpublished</option>
+                        </select>
+                    </div>
+                </div>
+
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -48,7 +70,10 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($courses as $course)
-                                <tr class="hover:bg-slate-50/60 transition">
+                                <tr class="course-row hover:bg-slate-50/60 transition"
+                                    data-title="{{ Str::lower($course->title) }}"
+                                    data-status="{{ $course->status }}"
+                                    x-show="(!search.trim() || $el.dataset.title.includes(search.trim().toLowerCase())) && (status === 'all' || status === $el.dataset.status)">
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <a href="{{ route('trainer.courses.show', $course->id) }}" class="font-bold text-slate-900 text-base hover:text-emerald-700 hover:underline transition">
@@ -131,6 +156,17 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+            <div x-show="!Array.from(document.querySelectorAll('.course-row')).some(row => row.offsetParent !== null)"
+                 x-cloak
+                 class="rounded-2xl border border-slate-200/80 bg-white p-10 text-center shadow-xs">
+                <p class="text-sm font-bold text-slate-800">No courses match your search</p>
+                <p class="mt-1 text-xs text-slate-500">Try another title or choose a different status.</p>
+                <button type="button" @click="search = ''; status = 'all'"
+                        class="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                    Clear filters
+                </button>
+            </div>
             </div>
         @else
             <div class="bg-white rounded-2xl border border-slate-200/80 p-12 text-center shadow-xs">

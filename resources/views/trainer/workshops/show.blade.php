@@ -477,7 +477,11 @@
                                         class="block w-full rounded-xl border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500/20"
                                         {{ $availableTeachers->isEmpty() ? 'disabled' : '' }}>
                                     <option value="">
-                                        {{ $availableTeachers->isEmpty() ? 'All active teachers are already invited or enrolled' : 'Select a teacher' }}
+                                        {{ $activeTeacherCount === 0
+                                            ? 'No active teacher accounts available'
+                                            : ($availableTeachers->isEmpty()
+                                                ? 'All active teachers are already invited or enrolled'
+                                                : 'Select a teacher') }}
                                     </option>
                                     @foreach ($availableTeachers as $teacher)
                                         <option value="{{ $teacher->id }}">{{ $teacher->name }} — {{ $teacher->email }}</option>
@@ -498,6 +502,8 @@
                             <p class="text-xs text-slate-500 mt-1">
                                 @if ($workshop->status === 'draft')
                                     This workshop is currently a Draft. Publish it in Edit Settings so teachers can enroll.
+                                @elseif ($activeTeacherCount === 0)
+                                    No active teacher accounts are available. Create or activate a teacher account before inviting participants.
                                 @elseif ($registrationOpen)
                                     Teachers can register until {{ $workshop->registration_deadline?->format('M d, Y g:i A') ?? 'no deadline has been set' }}.
                                 @else
@@ -549,7 +555,7 @@
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Workshop Readiness</h3>
                             <p class="mt-1 text-xs leading-5 text-slate-500">
-                                Setup checklist. Publishing continues to follow the existing rule: at least one learning module must be assigned.
+                                Complete every checklist item before publishing this workshop.
                             </p>
                         </div>
                         <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ in_array($workshop->status, ['published', 'ongoing'], true) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">
@@ -584,6 +590,28 @@
                             </li>
                         @endforeach
                     </ul>
+
+                    @if (! in_array($workshop->status, ['published', 'ongoing'], true))
+                        <div class="mt-5 border-t border-slate-100 pt-4">
+                            @if ($canPublish)
+                                <form method="POST" action="{{ route('trainer.workshops.publish', $workshop) }}">
+                                    @csrf
+                                    <button type="submit"
+                                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
+                                        Publish Workshop
+                                    </button>
+                                </form>
+                            @else
+                                <button type="button" disabled
+                                        class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 py-2.5 text-sm font-bold text-slate-500">
+                                    Publish Workshop
+                                </button>
+                                <p class="mt-2 text-center text-xs text-slate-500">
+                                    Complete every checklist item above to enable publishing.
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
             @endif

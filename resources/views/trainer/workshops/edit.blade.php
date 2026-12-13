@@ -17,7 +17,6 @@
                 </div>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Update the schedule, course, registration details, or publication status.</p>
             </div>
-            <a href="{{ route('trainer.workshops.show', $workshop) }}" class="bready-secondary-button shrink-0">Back to workshop</a>
         </div>
     </div>
 

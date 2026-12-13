@@ -83,7 +83,6 @@ class ModuleQuizController extends Controller
             'passing_score' => ['required', 'integer', 'min:1', 'max:100'],
             'time_limit' => ['required', 'integer', 'min:1'],
             'max_attempts' => ['required', 'integer', 'min:1'],
-            'is_published' => ['nullable', 'boolean'],
             'questions' => ['required', 'array', 'min:1'],
             'questions.*.question_text' => ['required', 'string'],
             'questions.*.points' => ['required', 'integer', 'min:1'],
@@ -97,15 +96,14 @@ class ModuleQuizController extends Controller
 
         $validated['questions'] = $this->normalizeQuestions($validated['questions']);
 
-        DB::transaction(function () use ($validated, $request, $quiz) {
-            $isPublished = $request->boolean('is_published');
+        DB::transaction(function () use ($validated, $quiz) {
             $quiz->update([
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
                 'passing_score' => $validated['passing_score'],
                 'time_limit' => $validated['time_limit'],
                 'max_attempts' => $validated['max_attempts'],
-                'is_published' => $isPublished,
+                'is_published' => true,
             ]);
 
             $quiz->questions()->delete();
@@ -130,9 +128,7 @@ class ModuleQuizController extends Controller
         });
 
         return $this->courseDestination($course, $workshop)
-            ->with('success', $quiz->is_published
-                ? 'Module quiz saved and published.'
-                : 'Module quiz saved as a draft.');
+            ->with('success', 'Module quiz saved and published.');
     }
 
     public function downloadTemplate(Request $request, int $courseId, int $moduleId)

@@ -30,6 +30,10 @@ class UserController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('first_name', 'like', "%{$search}%")
+                  ->orWhere('middle_name', 'like', "%{$search}%")
+                  ->orWhere('last_name', 'like', "%{$search}%")
+                  ->orWhere('suffix', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%");
             });
         }
@@ -66,13 +70,25 @@ class UserController extends Controller
     /**
      * Show form for creating a new user with role & permissions.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
         $allPermissions = User::allAvailablePermissions();
         $defaultTrainerPermissions = User::defaultPermissionsForRole('trainer');
         $defaultTeacherPermissions = User::defaultPermissionsForRole('teacher');
 
-        return view('admin.users.create', compact('allPermissions', 'defaultTrainerPermissions', 'defaultTeacherPermissions'));
+        $requestedAccount = null;
+        if ($request->filled('request_id')) {
+            $requestedAccount = User::whereKey($request->integer('request_id'))
+                ->where('verification_status', 'pending')
+                ->first();
+        }
+
+        return view('admin.users.create', compact(
+            'allPermissions',
+            'defaultTrainerPermissions',
+            'defaultTeacherPermissions',
+            'requestedAccount'
+        ));
     }
 
     /**
@@ -88,9 +104,10 @@ class UserController extends Controller
             'name' => ['nullable', 'string', 'max:255'],
             'last_name' => [$requiredNamePart, 'nullable', 'string', 'max:255'],
             'first_name' => [$requiredNamePart, 'nullable', 'string', 'max:255'],
-            'middle_name' => ['nullable', 'string', 'max:255'],
+            'middle_name' => ['nullable', 'string', 'max:1'],
             'suffix' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'id_number' => ['nullable', 'string', 'max:100'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:admin,trainer,teacher'],
             'is_active' => ['nullable', 'boolean'],
@@ -123,6 +140,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+            'id_number' => $validated['id_number'] ?? null,
             'is_active' => $request->boolean('is_active', true),
             'permissions' => $permissions,
             'email_verified_at' => now(),
@@ -171,10 +189,16 @@ class UserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $allPermKeys = array_keys(User::allAvailablePermissions());
+        $isPendingRequest = $user->verification_status === 'pending';
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'last_name' => ['nullable', 'string', 'max:255'],
+            'first_name' => ['nullable', 'string', 'max:255'],
+            'middle_name' => ['nullable', 'string', 'max:1'],
+            'suffix' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'id_number' => ['nullable', 'string', 'max:100'],
             'password' => ['nullable', 'string', 'min:8'],
             'role' => ['required', 'in:admin,trainer,teacher'],
             'is_active' => ['nullable', 'boolean'],
@@ -182,13 +206,39 @@ class UserController extends Controller
             'permissions.*' => ['string', Rule::in($allPermKeys)],
         ]);
 
-        $user->name = $validated['name'];
+        $nameParts = [
+            'first_name' => $validated['first_name'] ?? $user->first_name,
+            'middle_name' => $validated['middle_name'] ?? null,
+            'last_name' => $validated['last_name'] ?? $user->last_name,
+            'suffix' => $validated['suffix'] ?? null,
+        ];
+        $user->name = $validated['name']
+            ?? implode(' ', array_filter([
+                $nameParts['first_name'],
+                $nameParts['middle_name'],
+                $nameParts['last_name'],
+                $nameParts['suffix'],
+            ], fn ($part) => filled($part)));
+        $user->first_name = $nameParts['first_name'];
+        $user->middle_name = $nameParts['middle_name'];
+        $user->middle_initial = filled($nameParts['middle_name'])
+            ? Str::upper(Str::substr($nameParts['middle_name'], 0, 1))
+            : null;
+        $user->last_name = $nameParts['last_name'];
+        $user->suffix = $nameParts['suffix'];
         $user->email = $validated['email'];
+        $user->id_number = $validated['id_number'] ?? null;
         $user->role = $validated['role'];
         $user->is_active = $request->boolean('is_active', true);
+        $user->verification_status = 'approved';
 
+        $plainPassword = null;
         if (! empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
+            $plainPassword = $validated['password'];
+            $user->password = Hash::make($plainPassword);
+        } elseif ($isPendingRequest) {
+            $plainPassword = Str::random(12) . 'A1!';
+            $user->password = Hash::make($plainPassword);
         }
 
         if ($validated['role'] === 'admin') {
@@ -200,7 +250,38 @@ class UserController extends Controller
                 : User::defaultPermissionsForRole($validated['role']);
         }
 
+        if ($isPendingRequest) {
+            $token = Str::random(48);
+            $user->is_active = true;
+            $user->email_verified_at = now();
+            $user->must_change_password = true;
+            $user->verification_status = 'approved';
+            $user->invitation_token = $token;
+            $user->invitation_sent_at = now();
+        }
+
         $user->save();
+
+        if ($isPendingRequest) {
+            $portalUrl = rtrim(config('app.url'), '/');
+            $invitationUrl = $portalUrl . route('invitation.accept', $token, absolute: false);
+            $mailResult = $this->brevoMailService->sendInvitation(
+                $user,
+                $plainPassword,
+                $invitationUrl
+            );
+
+            return redirect()->route('admin.users.index')
+                ->with('new_user_provisioned', [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'login_url' => $portalUrl . route('login', absolute: false),
+                    'invitation_url' => $invitationUrl,
+                    'mail_sent' => $mailResult['success'],
+                    'mail_message' => $mailResult['message'],
+                ]);
+        }
 
         return redirect()->route('admin.users.index')
             ->with('success', "Account and access permissions for '{$user->name}' updated successfully.");

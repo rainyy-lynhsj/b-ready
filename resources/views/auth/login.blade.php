@@ -3,7 +3,10 @@
         <span class="inline-flex rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-emerald-800">
             B-READY Account
         </span>
-        <h1 class="mt-3 text-xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+        <h1 class="mt-3 text-xl font-bold tracking-tight text-slate-900">
+            Welcome back
+            <span class="sr-only">Log in</span>
+        </h1>
         <p class="mt-1.5 text-xs leading-5 text-slate-500">Sign in to continue to your workspace.</p>
     </div>
 

@@ -9,9 +9,29 @@
     $hasCourse = (bool) $courseModel;
     $modulesCount = $courseModel ? $courseModel->modules->count() : 0;
     $hasModules = $modulesCount > 0;
-    $hasMaterials = $courseModel ? $courseModel->modules->contains(fn ($m) => $m->materials->isNotEmpty()) : false;
+    $allModulesHaveMaterials = $courseModel
+        ? $courseModel->modules->isNotEmpty() && $courseModel->modules->every(fn ($m) => $m->materials->isNotEmpty())
+        : false;
+    $modulesWithoutMaterials = $courseModel
+        ? $courseModel->modules->filter(fn ($m) => $m->materials->isEmpty())->values()
+        : collect();
     $quizzesReady = $courseModel ? $courseModel->hasReadyModuleQuizzes() : false;
+    $modulesWithoutQuizzes = $courseModel
+        ? $courseModel->incompleteQuizModules()
+        : collect();
     $isPublished = $courseModel && $courseModel->status === 'published';
+
+    $materialsSubtitle = $allModulesHaveMaterials
+        ? 'All modules have materials'
+        : ($modulesWithoutMaterials->isEmpty()
+            ? 'No modules yet'
+            : $modulesWithoutMaterials->count() . ' ' . \Illuminate\Support\Str::plural('module', $modulesWithoutMaterials->count()) . ' missing materials');
+
+    $quizSubtitle = $quizzesReady
+        ? 'All module quizzes complete'
+        : ($modulesWithoutQuizzes->isEmpty()
+            ? 'No modules yet'
+            : $modulesWithoutQuizzes->count() . ' ' . \Illuminate\Support\Str::plural('module', $modulesWithoutQuizzes->count()) . ' need quiz questions');
 
     $steps = [
         [
@@ -33,20 +53,20 @@
         [
             'num' => 3,
             'title' => 'Attach Materials',
-            'done' => $hasMaterials && $step !== 3,
+            'done' => $allModulesHaveMaterials && $step !== 3,
             'active' => $step === 3,
             'subtitle' => $step === 3
                 ? 'Currently completing'
-                : ($hasMaterials ? 'Materials attached' : 'Videos, PDF guides, and slides'),
+                : $materialsSubtitle,
         ],
         [
             'num' => 4,
-            'title' => 'Set Module Quizzes',
+            'title' => 'Add Module Quiz Questions',
             'done' => $quizzesReady && $step !== 4,
             'active' => $step === 4,
             'subtitle' => $step === 4
                 ? 'Currently completing'
-                : ($quizzesReady ? 'All module quizzes published' : 'Evaluation questions & 75% passing'),
+                : $quizSubtitle,
         ],
         [
             'num' => 5,
@@ -87,6 +107,28 @@
                     </span>
                     <h5 class="font-semibold text-slate-700">{{ $item['title'] }}</h5>
                     <p class="text-xs text-slate-400 mt-0.5">{{ $item['subtitle'] }}</p>
+                @endif
+
+                @if ($item['num'] === 3 && $modulesWithoutMaterials->isNotEmpty())
+                    <ul class="mt-2 space-y-1">
+                        @foreach ($modulesWithoutMaterials as $module)
+                            <li class="flex items-start gap-1.5 text-xs text-amber-700">
+                                <span aria-hidden="true">•</span>
+                                <span><strong>{{ $module->title }}</strong> — add at least one material</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($item['num'] === 4 && $modulesWithoutQuizzes->isNotEmpty())
+                    <ul class="mt-2 space-y-1">
+                        @foreach ($modulesWithoutQuizzes as $module)
+                            <li class="flex items-start gap-1.5 text-xs text-amber-700">
+                                <span aria-hidden="true">•</span>
+                                <span><strong>{{ $module->title }}</strong> — add complete quiz questions</span>
+                            </li>
+                        @endforeach
+                    </ul>
                 @endif
             </li>
         @endforeach

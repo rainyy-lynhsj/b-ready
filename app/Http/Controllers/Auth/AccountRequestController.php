@@ -33,11 +33,37 @@ class AccountRequestController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'last_name' => ['nullable', 'string', 'max:255'],
+            'first_name' => ['nullable', 'string', 'max:255'],
+            'middle_name' => ['nullable', 'string', 'max:1'],
+            'suffix' => ['nullable', 'string', 'max:50'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'role' => ['required', 'in:teacher,trainer'],
             'id_number' => ['nullable', 'string', 'max:100'],
         ]);
+
+        if (! filled($validated['first_name'] ?? null) && ! filled($validated['name'] ?? null)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'first_name' => 'The first name field is required.',
+            ]);
+        }
+        if (! filled($validated['last_name'] ?? null) && ! filled($validated['name'] ?? null)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'last_name' => 'The last name field is required.',
+            ]);
+        }
+
+        $fullName = filled($validated['name'] ?? null)
+            ? $validated['name']
+            : collect([
+                $validated['first_name'] ?? null,
+                $validated['middle_name'] ?? null,
+                $validated['last_name'] ?? null,
+                $validated['suffix'] ?? null,
+            ])
+                ->filter(fn ($part) => filled($part))
+                ->implode(' ');
 
         $existing = User::where('email', $validated['email'])->first();
 
@@ -51,7 +77,11 @@ class AccountRequestController extends Controller
         $user = User::updateOrCreate(
             ['email' => $validated['email']],
             [
-                'name' => $validated['name'],
+                'name' => $fullName,
+                'first_name' => $validated['first_name'] ?? null,
+                'middle_name' => $validated['middle_name'] ?? null,
+                'last_name' => $validated['last_name'] ?? null,
+                'suffix' => $validated['suffix'] ?? null,
                 'password' => Hash::make(Str::random(24)),
                 'role' => $validated['role'],
                 'id_number' => $validated['id_number'] ?? null,

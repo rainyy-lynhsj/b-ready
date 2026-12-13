@@ -108,14 +108,14 @@ test('existing course clients can still request publication when creating a cour
     $this->assertDatabaseHas('courses', [
         'id' => $course->id,
         'estimated_duration' => 480,
-        'status' => 'published',
+        'status' => 'draft',
     ]);
 
     $this->actingAs($trainer)
         ->get(route('trainer.courses.index'))
         ->assertOk()
         ->assertSee('Published from course form')
-        ->assertSee('Published');
+        ->assertSee('Draft');
 });
 
 test('course creation validates required course information and publication action', function () {
@@ -230,15 +230,16 @@ test('course creation converts entered hours to minutes and keeps saved courses 
 
     $this->actingAs($trainer)
         ->post(route('trainer.courses.publish', $course->id))
-        ->assertRedirect(route('trainer.courses.show', $course->id));
+        ->assertRedirect(route('trainer.courses.show', $course->id))
+        ->assertSessionHasErrors('publication');
 
-    $this->assertDatabaseHas('courses', ['id' => $course->id, 'status' => 'published']);
+    $this->assertDatabaseHas('courses', ['id' => $course->id, 'status' => 'draft']);
 
     $this->actingAs($trainer)
         ->post(route('trainer.courses.save', $course->id))
         ->assertRedirect(route('trainer.courses.show', $course->id));
 
-    $this->assertDatabaseHas('courses', ['id' => $course->id, 'status' => 'published']);
+    $this->assertDatabaseHas('courses', ['id' => $course->id, 'status' => 'draft']);
 });
 
 test('trainers can reach module management through their courses', function () {
@@ -339,6 +340,11 @@ test('courses with published fill-in-the-blank module quizzes can be published',
         'choice_text' => 'Disaster Risk Reduction and Management',
         'is_correct' => true,
         'sequence' => 1,
+    ]);
+    $module->materials()->create([
+        'title' => 'DRRM Reference',
+        'type' => 'pdf',
+        'description' => 'Reference guide',
     ]);
 
     expect($course->fresh()->hasReadyModuleQuizzes())->toBeFalse();

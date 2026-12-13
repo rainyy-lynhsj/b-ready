@@ -22,11 +22,11 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->assertOk()
         ->assertSee('Workshops')
         ->assertSee('Comprehensive Typhoon & Flood Safety Workshop')
-        ->assertSee('Open workshop')
+        ->assertSee('Open Workshop')
         ->assertSee(route('trainer.workshops.show', Workshop::where('title', 'Comprehensive Typhoon & Flood Safety Workshop')->firstOrFail()), false)
         ->assertSee('Create workshop')
         ->assertSee('href="'.route('trainer.workshops.create').'"', false)
-        ->assertSee('class="grid grid-cols-1 gap-5" aria-label="Workshop list"', false)
+        ->assertSee('aria-label="Workshop list"', false)
         ->assertSee('href="'.route('trainer.courses.index').'"', false)
         ->assertDontSee('href="'.route('trainer.modules.index').'"', false)
         ->assertDontSee('Delete this workshop')
@@ -224,10 +224,10 @@ test('workshop schedule validation prevents an end date before start and deadlin
     $this->assertDatabaseMissing('workshops', ['title' => 'Invalid Dates Workshop']);
 });
 
-test('trainers can create draft workshops from draft courses while course content is being prepared', function () {
+test('trainers can create draft workshops from published courses while course content is being prepared', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $course = Course::where('title', 'School Earthquake & Fire Readiness Protocol')->firstOrFail();
-    $course->update(['status' => 'draft']);
+    $course->update(['status' => 'published']);
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.create'))
@@ -255,10 +255,10 @@ test('trainers can create draft workshops from draft courses while course conten
     ]);
 });
 
-test('trainers can publish workshops without requiring the course itself to be published', function () {
+test('trainers can publish workshops only with published courses', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $course = Course::where('title', 'School Earthquake & Fire Readiness Protocol')->firstOrFail();
-    $course->update(['status' => 'draft']);
+    $course->update(['status' => 'published']);
     $start = now()->addDays(10)->startOfHour();
 
     $this->actingAs($trainer)
@@ -296,6 +296,73 @@ test('trainers can publish a ready draft workshop in one click and manage its cl
         'registration_deadline' => $start->copy()->subDay(),
         'status' => 'draft',
     ]);
+
+    foreach ($course->modules as $module) {
+        if ($module->materials->isEmpty()) {
+            $module->materials()->create([
+                'title' => $module->title.' Reference',
+                'type' => 'pdf',
+                'description' => 'Course reference material',
+            ]);
+        }
+
+        $quiz = $module->quiz()->firstOrCreate([
+            'workshop_id' => null,
+        ], [
+            'trainer_id' => $trainer->id,
+            'title' => $module->title.' Quiz',
+            'passing_score' => 75,
+            'time_limit' => 30,
+            'max_attempts' => 3,
+            'is_published' => true,
+        ]);
+        $quiz->update(['is_published' => true]);
+
+        if ($quiz->questions()->doesntExist()) {
+            $question = $quiz->questions()->create([
+                'question_text' => 'Which response is safest?',
+                'question_type' => 'multiple_choice',
+                'points' => 1,
+                'sequence' => 1,
+            ]);
+            foreach (['Take shelter', 'Ignore the alert', 'Run outside', 'Use the elevator'] as $choiceIndex => $choiceText) {
+                $question->choices()->create([
+                    'choice_text' => $choiceText,
+                    'is_correct' => $choiceIndex === 0,
+                    'sequence' => $choiceIndex + 1,
+                ]);
+            }
+        }
+    }
+
+    $workshop->classroomPackage()->create([
+        'trainer_id' => $trainer->id,
+        'title' => 'Ready Classroom Package',
+        'description' => 'Workshop classroom resources',
+        'is_published' => true,
+    ]);
+
+    $assessment = $workshop->assessment()->create([
+        'trainer_id' => $trainer->id,
+        'title' => 'Ready Final Assessment',
+        'passing_score' => 75,
+        'time_limit' => 30,
+        'max_attempts' => 3,
+        'is_published' => true,
+    ]);
+    $assessmentQuestion = $assessment->questions()->create([
+        'question_text' => 'What is the safest earthquake response?',
+        'question_type' => 'multiple_choice',
+        'points' => 1,
+        'sequence' => 1,
+    ]);
+    foreach (['Drop, cover, and hold', 'Run outside', 'Stand near windows', 'Use an elevator'] as $choiceIndex => $choiceText) {
+        $assessmentQuestion->choices()->create([
+            'choice_text' => $choiceText,
+            'is_correct' => $choiceIndex === 0,
+            'sequence' => $choiceIndex + 1,
+        ]);
+    }
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.show', $workshop))

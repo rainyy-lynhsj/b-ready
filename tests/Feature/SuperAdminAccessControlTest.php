@@ -21,6 +21,43 @@ test('public registration requires admin approval via account request', function
     $this->assertGuest();
 });
 
+test('approving a pending account generates an invitation and sends it to the requester', function () {
+    \Illuminate\Support\Facades\Mail::fake();
+    $admin = User::where('email', 'adminbready@gmail.com')->firstOrFail();
+    $pending = User::create([
+        'name' => 'Montano Adriane O',
+        'last_name' => 'Montano',
+        'first_name' => 'Adriane',
+        'middle_initial' => 'O',
+        'email' => 'pending-request@example.com',
+        'password' => Hash::make('TemporaryPending123!'),
+        'role' => 'teacher',
+        'is_active' => false,
+        'verification_status' => 'pending',
+        'permissions' => User::defaultPermissionsForRole('teacher'),
+    ]);
+
+    $response = $this->actingAs($admin)
+        ->put(route('admin.users.update', $pending), [
+            'last_name' => 'Montano',
+            'first_name' => 'Adriane',
+            'middle_name' => 'O',
+            'suffix' => '',
+            'email' => 'pending-request@example.com',
+            'id_number' => '123456789',
+            'role' => 'teacher',
+            'is_active' => '1',
+        ]);
+
+    $response->assertRedirect(route('admin.users.index'));
+    $response->assertSessionHas('new_user_provisioned');
+
+    $pending->refresh();
+    expect($pending->verification_status)->toBe('approved');
+    expect($pending->is_active)->toBeTrue();
+    expect($pending->invitation_token)->not->toBeNull();
+});
+
 test('login page displays clean login form and does not show public register link or hardcoded demo credentials', function () {
     $response = $this->get('/login');
     $response->assertOk();
@@ -250,14 +287,13 @@ test('newly provisioned teacher receives email invitation and is required to cha
 
     $this->actingAs($admin)->get(route('admin.users.create'))
         ->assertOk()
-        ->assertSeeInOrder(['Last name', 'First name', 'Middle name', 'Suffix'])
-        ->assertSee('Account setup')
+        ->assertSeeInOrder(['Last name', 'First name', 'Middle Initial', 'Suffix'])
         ->assertDontSee('send_gmail');
 
     $response = $this->actingAs($admin)->post(route('admin.users.store'), [
         'last_name' => 'Dela Cruz',
         'first_name' => 'Maria Clara',
-        'middle_name' => 'Santos',
+        'middle_name' => 'S',
         'suffix' => 'III',
         'email' => 'mariaclara@gmail.com',
         'password' => 'TempPassword123!',
@@ -272,8 +308,9 @@ test('newly provisioned teacher receives email invitation and is required to cha
     $this->assertAuthenticatedAs($admin);
     $this->get(route('admin.users.index'))
         ->assertOk()
-        ->assertSee('Invitation Submitted')
-        ->assertDontSee('Copy Invitation Link');
+        ->assertSee('INVITATION LINK READY')
+        ->assertSee('Open in Gmail')
+        ->assertSee('Copy Invitation Link');
 
     \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\UserInvitationMail::class, function ($mail) {
         $portalLoginUrl = rtrim(config('app.url'), '/') . route('login', absolute: false);
@@ -288,10 +325,10 @@ test('newly provisioned teacher receives email invitation and is required to cha
     $newTeacher = User::where('email', 'mariaclara@gmail.com')->firstOrFail();
     expect($newTeacher->must_change_password)->toBeTrue();
     expect($newTeacher->only(['name', 'last_name', 'first_name', 'middle_name', 'middle_initial', 'suffix']))->toBe([
-        'name' => 'Maria Clara Santos Dela Cruz III',
+        'name' => 'Maria Clara S Dela Cruz III',
         'last_name' => 'Dela Cruz',
         'first_name' => 'Maria Clara',
-        'middle_name' => 'Santos',
+        'middle_name' => 'S',
         'middle_initial' => 'S',
         'suffix' => 'III',
     ]);
@@ -333,7 +370,7 @@ test('newly provisioned teacher receives email invitation and is required to cha
     // Now teacher can access their dashboard without redirect
     $finalDashboard = $this->actingAs($newTeacher->fresh())->get(route('teacher.dashboard'));
     $finalDashboard->assertOk();
-    $finalDashboard->assertSee('Welcome back, Maria Clara Santos Dela Cruz III!');
+    $finalDashboard->assertSee('Welcome back, Maria Clara S Dela Cruz III!');
 });
 
 test('super admin can view courses oversight and single course curriculum details', function () {

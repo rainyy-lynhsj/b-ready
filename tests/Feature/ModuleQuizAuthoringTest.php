@@ -74,6 +74,12 @@ test('trainers can author a required quiz for each module before publishing a co
     expect($quiz->questions()->count())->toBe(1);
     expect($quiz->questions()->first()->choices()->where('is_correct', true)->count())->toBe(1);
 
+    $module->materials()->create([
+        'title' => 'Emergency Communication Guide',
+        'type' => 'pdf',
+        'description' => 'Reference guide for emergency communication.',
+    ]);
+
     $this->actingAs($trainer)
         ->post(route('trainer.courses.publish', $course->id))
         ->assertRedirect(route('trainer.courses.show', $course->id));

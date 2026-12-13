@@ -62,7 +62,7 @@ class CourseController extends Controller
 
         $publicationAction = $validated['publication_action'] ?? 'save';
         unset($validated['publication_action']);
-        $validated['status'] = $publicationAction === 'publish' ? 'published' : 'draft';
+        $validated['status'] = 'draft';
 
         if ($durationUnit === 'hours') {
             $validated['estimated_duration'] *= 60;
@@ -123,7 +123,7 @@ class CourseController extends Controller
         return redirect()
             ->route('trainer.courses.show', $course->id)
             ->with('success', $publicationAction === 'publish'
-                ? 'Course created and published successfully.'
+                ? 'Course created as a draft. Complete all modules, materials, and quizzes before publishing.'
                 : ($parent && $copyModules
                     ? "Course saved from {$parent->title}; its modules and quizzes are ready to review."
                     : 'Course saved as a draft. You can continue editing it or publish it when ready.'));
@@ -219,8 +219,18 @@ class CourseController extends Controller
     public function publish(Request $request, $id)
     {
         $course = Course::forTrainer()
+            ->with(['modules.materials', 'modules.quiz.questions.choices'])
             ->findOrFail($id);
         $workshop = $this->resolveWorkshopContext($request, $course);
+
+        if (! $course->isPublicationReady()) {
+            $missing = $course->publicationMissingItems();
+
+            return $this->courseDestination($course, $workshop)
+                ->withErrors([
+                    'publication' => 'This course cannot be published yet. ' . implode(' ', $missing),
+                ]);
+        }
 
         $course->update(['status' => 'published']);
 

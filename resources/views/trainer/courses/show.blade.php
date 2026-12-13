@@ -7,7 +7,8 @@
             $courseRoute['workshop_id'] = $workshop->id;
             $moduleCreateRoute['workshop_id'] = $workshop->id;
         }
-        $canPublishCourse = $course->hasReadyModuleQuizzes();
+        $canPublishCourse = $course->isPublicationReady();
+        $publicationMissingItems = $course->publicationMissingItems();
         if ($course->status === 'published' || $canPublishCourse) {
             $activeCreationStep = 5;
         } elseif ($modules->isEmpty()) {
@@ -262,10 +263,10 @@
                                 <div class="p-6 border-b border-slate-100 bg-slate-50/40 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                     <div class="space-y-2">
                                         <div class="flex flex-wrap items-center gap-2.5">
-                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            <span class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
                                                 Module {{ data_get($module, 'pivot.sequence') ?? $module->sequence }}
                                             </span>
-                                            <h3 class="text-lg font-bold text-slate-900">
+                                            <h3 class="text-xl font-extrabold text-slate-950">
                                                 <a href="{{ route('trainer.modules.edit', $moduleRoute) }}" class="hover:text-emerald-700 hover:underline">
                                                 {{ $module->title }}
                                                 </a>
@@ -328,25 +329,98 @@
                                                     </p>
                                                 @else
                                                     <p class="text-xs font-medium text-amber-800">
-                                                        {{ $module->quiz?->questions->isEmpty() ?? true ? 'No questions yet' : 'Draft mode' }}
+                                                        {{ $module->quiz?->questions->isEmpty() ?? true ? 'No quiz questions added yet' : 'Questions need review' }}
                                                     </p>
                                                 @endif
                                             </div>
                                         </div>
                                         <a href="{{ route('trainer.modules.quiz.edit', $moduleRoute) }}"
                                            class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition {{ $quizReady ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700' }}">
-                                            {{ $quizReady ? 'Manage Quiz' : 'Setup & Publish Quiz' }}
+                                            {{ $quizReady ? 'Manage Quiz Questions' : 'Add Quiz Questions' }}
                                         </a>
                                     </div>
 
                                     <!-- Training Materials -->
-                                    <div>
+                                    <div x-data="{ addMaterial: {{ $module->materials->count() > 0 ? 'false' : 'true' }}, materialType: '' }">
                                         <div class="flex items-center justify-between gap-4 mb-3">
                                             <div>
                                                 <h4 class="text-sm font-bold text-slate-900">Training Materials</h4>
                                                 <p class="text-xs text-slate-500">Guides, handouts, slides, videos, or reference links for this module.</p>
                                             </div>
+                                            @if ($module->materials->count() > 0)
+                                                <button type="button"
+                                                        @click="addMaterial = !addMaterial"
+                                                        class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100">
+                                                    <span x-text="addMaterial ? 'Cancel' : '+ Add material'"></span>
+                                                </button>
+                                            @endif
                                         </div>
+
+                                        @if ($module->materials->count() > 0)
+                                            <div x-show="addMaterial" x-cloak
+                                                 class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/30 p-4">
+                                                <form method="POST"
+                                                      action="{{ route('trainer.materials.store', ['courseId' => $module->course_id, 'moduleId' => $module->id]) }}"
+                                                      enctype="multipart/form-data"
+                                                      class="grid gap-4 md:grid-cols-2">
+                                                    @csrf
+                                                    @if ($workshop)
+                                                        <input type="hidden" name="workshop_id" value="{{ $workshop->id }}">
+                                                    @endif
+
+                                                    <div>
+                                                        <label for="material-title-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Material title <span class="text-red-500">*</span></label>
+                                                        <input id="material-title-{{ $module->id }}" name="title" type="text" required
+                                                               value="{{ old('title') }}"
+                                                               placeholder="e.g. Earthquake Preparedness Guide"
+                                                               class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                                    </div>
+
+                                                    <div>
+                                                        <label for="material-type-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Material type <span class="text-red-500">*</span></label>
+                                                        <select id="material-type-{{ $module->id }}" name="type" x-model="materialType" required
+                                                                class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                                            <option value="">Choose a type</option>
+                                                            <option value="pdf">PDF document</option>
+                                                            <option value="presentation">Presentation / slides</option>
+                                                            <option value="video">Video lesson</option>
+                                                            <option value="image">Image / infographic</option>
+                                                            <option value="external_resource">External resource link</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="md:col-span-2">
+                                                        <label for="material-description-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Description <span class="font-normal text-slate-400">(optional)</span></label>
+                                                        <textarea id="material-description-{{ $module->id }}" name="description" rows="2"
+                                                                  placeholder="Briefly describe what learners should review."
+                                                                  class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">{{ old('description') }}</textarea>
+                                                    </div>
+
+                                                    <div x-show="materialType === 'external_resource'" x-cloak class="md:col-span-2">
+                                                        <label for="material-url-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">External URL <span class="text-red-500">*</span></label>
+                                                        <input id="material-url-{{ $module->id }}" name="external_url" type="url"
+                                                               value="{{ old('external_url') }}"
+                                                               placeholder="https://..."
+                                                               class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                                    </div>
+
+                                                    <div x-show="materialType !== 'external_resource'" x-cloak class="md:col-span-2">
+                                                        <label for="material-file-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Upload file <span class="text-red-500">*</span></label>
+                                                        <input id="material-file-{{ $module->id }}" name="file" type="file"
+                                                               accept=".pdf,.ppt,.pptx,.mp4,.png,.jpg,.jpeg"
+                                                               class="block w-full rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-emerald-800 hover:border-emerald-400">
+                                                        <p class="mt-1.5 text-xs text-slate-500">PDF, PPT/PPTX, MP4, PNG, or JPG. Maximum 50 MB.</p>
+                                                    </div>
+
+                                                    <div class="flex justify-end gap-2 md:col-span-2">
+                                                        <button type="button" @click="addMaterial = false"
+                                                                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+                                                        <button type="submit"
+                                                                class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-800">Save material</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        @endif
 
                                         @if ($module->materials->count() > 0)
                                             <div class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
@@ -453,12 +527,100 @@
                                                 @endforeach
                                             </div>
                                         @else
-                                            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 text-center">
-                                                <p class="text-xs text-slate-500">No training materials have been added yet.</p>
-                                                <a href="{{ route('trainer.materials.create', $moduleRoute) }}"
-                                                   class="inline-block mt-2 text-xs font-semibold text-emerald-700 hover:text-emerald-800">
-                                                    + Add the first material
-                                                </a>
+                                            <div class="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
+                                                <form method="POST"
+                                                      action="{{ route('trainer.materials.store', ['courseId' => $module->course_id, 'moduleId' => $module->id]) }}"
+                                                      enctype="multipart/form-data"
+                                                      class="divide-y divide-slate-100">
+                                                    @csrf
+                                                    @if ($workshop)
+                                                        <input type="hidden" name="workshop_id" value="{{ $workshop->id }}">
+                                                    @endif
+
+                                                    <div class="bg-slate-50/70 px-5 py-4">
+                                                        <div class="flex items-center gap-3">
+                                                            <span class="grid h-7 w-7 place-items-center rounded-full bg-emerald-700 text-xs font-bold text-white">1</span>
+                                                            <div>
+                                                                <h5 class="text-sm font-bold text-slate-900">Material details</h5>
+                                                                <p class="text-xs text-slate-500">Give the resource a name and choose its format.</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="grid gap-4 p-5 md:grid-cols-2">
+                                                        <div>
+                                                            <label for="first-material-title-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Material title <span class="text-red-500">*</span></label>
+                                                            <input id="first-material-title-{{ $module->id }}" name="title" type="text" required
+                                                                   value="{{ old('title') }}"
+                                                                   placeholder="e.g. Earthquake Preparedness Guide"
+                                                                   class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="first-material-type-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Material type <span class="text-red-500">*</span></label>
+                                                            <select id="first-material-type-{{ $module->id }}" name="type" x-model="materialType" required
+                                                                    class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                                                <option value="">Choose a format</option>
+                                                                <option value="pdf">PDF document</option>
+                                                                <option value="presentation">Presentation / slides</option>
+                                                                <option value="video">Video lesson</option>
+                                                                <option value="image">Image / infographic</option>
+                                                                <option value="external_resource">External resource link</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="md:col-span-2">
+                                                            <label for="first-material-description-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Description <span class="font-normal text-slate-400">(optional)</span></label>
+                                                            <textarea id="first-material-description-{{ $module->id }}" name="description" rows="2"
+                                                                      placeholder="Briefly describe what learners should review."
+                                                                      class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">{{ old('description') }}</textarea>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="bg-slate-50/70 px-5 py-4">
+                                                        <div class="flex items-center gap-3">
+                                                            <span class="grid h-7 w-7 place-items-center rounded-full bg-emerald-700 text-xs font-bold text-white">2</span>
+                                                            <div>
+                                                                <h5 class="text-sm font-bold text-slate-900">Add the content source</h5>
+                                                                <p class="text-xs text-slate-500">Upload a file or paste an external link below.</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="p-5">
+                                                        <div x-show="materialType === 'external_resource'" x-cloak>
+                                                            <label for="first-material-url-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">External URL <span class="text-red-500">*</span></label>
+                                                            <input id="first-material-url-{{ $module->id }}" name="external_url" type="url"
+                                                                   value="{{ old('external_url') }}"
+                                                                   placeholder="https://example.com/resource"
+                                                                   class="w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                                            <p class="mt-1.5 text-xs text-slate-500">YouTube videos, Google Drive files, and other public resource links are supported.</p>
+                                                        </div>
+
+                                                        <div x-show="materialType !== 'external_resource'" x-cloak>
+                                                            <label for="first-material-file-{{ $module->id }}" class="mb-1.5 block text-xs font-bold text-slate-700">Upload file <span class="text-red-500">*</span></label>
+                                                            <div class="flex items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-5">
+                                                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700">
+                                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                                                </span>
+                                                                <div class="min-w-0 flex-1">
+                                                                    <input id="first-material-file-{{ $module->id }}" name="file" type="file"
+                                                                           accept=".pdf,.ppt,.pptx,.mp4,.png,.jpg,.jpeg"
+                                                                           class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2.5 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-800">
+                                                                    <p class="mt-2 text-xs text-slate-500">PDF, PPT/PPTX, MP4, PNG, or JPG · Maximum 50 MB</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="flex items-center justify-between gap-4 bg-slate-50/70 px-5 py-4">
+                                                        <p class="text-xs text-slate-500"><span class="font-bold text-slate-700">*</span> Required information</p>
+                                                        <button type="submit"
+                                                                class="inline-flex items-center rounded-lg bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800">
+                                                            Save material
+                                                        </button>
+                                                    </div>
+                                                </form>
                                             </div>
                                         @endif
                                     </div>
@@ -484,14 +646,43 @@
                     </div>
                 @endif
                 @if (! $workshop && $course->status !== 'published' && $modules->isNotEmpty())
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-                        <p class="text-sm text-slate-600">Review your modules, materials, and quizzes before making this course available to teachers.</p>
-                        <form method="POST" action="{{ route('trainer.courses.publish', $courseRoute) }}">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
-                                Publish course
-                            </button>
-                        </form>
+                    <div class="border-t border-slate-200 pt-5">
+                        @if ($canPublishCourse)
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">Course is complete</p>
+                                    <p class="mt-1 text-sm text-slate-600">All modules, training materials, and quiz questions are ready.</p>
+                                </div>
+                                <form method="POST" action="{{ route('trainer.courses.publish', $courseRoute) }}">
+                                    @csrf
+                                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+                                        Publish course
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                                <div class="flex items-start gap-3">
+                                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <p class="text-sm font-bold text-amber-950">Complete the remaining items before publishing</p>
+                                        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-900">
+                                            @foreach ($publicationMissingItems as $item)
+                                                <li>{{ $item }}</li>
+                                            @endforeach
+                                        </ul>
+                                        <button type="button" disabled
+                                                class="mt-4 inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600">
+                                            Publish course
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @endif
             </div>

@@ -42,7 +42,7 @@ class WorkshopController extends Controller
         ]);
 
         $modules = $workshop->ordered_modules->unique('id')->values();
-        $canPublish = $modules->isNotEmpty();
+        $canPublish = $this->canPublishWorkshop($workshop);
         $enrolledTeacherIds = $workshop->workshopTeachers()
             ->whereIn('status', ['invited', 'registered', 'enrolled', 'completed'])
             ->pluck('teacher_id')
@@ -59,13 +59,16 @@ class WorkshopController extends Controller
             ->whereNotIn('id', $enrolledTeacherIds)
             ->orderBy('name')
             ->get();
+        $activeTeacherCount = User::where('role', 'teacher')
+            ->where('is_active', true)
+            ->count();
 
-        return view('trainer.workshops.show', compact('workshop', 'modules', 'canPublish', 'availableTeachers'));
+        return view('trainer.workshops.show', compact('workshop', 'modules', 'canPublish', 'availableTeachers', 'activeTeacherCount'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        $courses = $this->availableCourses();
+        $courses = $this->availableCourses($request->user());
 
         return view('trainer.workshops.create', compact('courses'));
     }
@@ -73,19 +76,21 @@ class WorkshopController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate($this->rules(isCreating: true));
-        $course = Course::forTrainer($request->user())
+        $course = Course::query()
+            ->where('trainer_id', $request->user()->id)
+            ->where('status', 'published')
             ->find($validated['course_id']);
 
         if (! $course) {
             return back()->withInput()->withErrors([
-                'course_id' => 'Select a course that belongs to your trainer account.',
+                'course_id' => 'Select a published course that belongs to your trainer account.',
             ]);
         }
 
         $status = $validated['status'] ?? 'draft';
         if ($status === 'published' && ! $this->canPublishWorkshopFor($course)) {
             return back()->withInput()->withErrors([
-                'status' => 'Select a course that has at least one learning module before publishing the workshop.',
+                'status' => 'Complete the course modules, materials, quizzes, classroom package, and final assessment before publishing the workshop.',
             ]);
         }
 
@@ -104,10 +109,10 @@ class WorkshopController extends Controller
             ->with('success', 'Workshop created successfully.');
     }
 
-    public function edit(Workshop $workshop): View
+    public function edit(Request $request, Workshop $workshop): View
     {
         $this->authorizeTrainer($workshop);
-        $courses = $this->availableCourses();
+        $courses = $this->availableCourses($request->user());
 
         return view('trainer.workshops.edit', compact('workshop', 'courses'));
     }
@@ -116,12 +121,14 @@ class WorkshopController extends Controller
     {
         $this->authorizeTrainer($workshop);
         $validated = $request->validate($this->rules(isCreating: false));
-        $course = Course::forTrainer($request->user())
+        $course = Course::query()
+            ->where('trainer_id', $request->user()->id)
+            ->where('status', 'published')
             ->find($validated['course_id']);
 
         if (! $course) {
             return back()->withInput()->withErrors([
-                'course_id' => 'Select a course that belongs to your trainer account.',
+                'course_id' => 'Select a published course that belongs to your trainer account.',
             ]);
         }
 
@@ -130,7 +137,7 @@ class WorkshopController extends Controller
 
         if ($validated['status'] === 'published' && ! $this->canPublishWorkshop($workshop)) {
             return back()->withInput()->withErrors([
-                'status' => 'Select a course that has at least one learning module before publishing the workshop.',
+                'status' => 'Complete all workshop requirements before publishing: workshop details, course modules and materials, quizzes, classroom package, and final assessment.',
             ]);
         }
 
@@ -151,7 +158,7 @@ class WorkshopController extends Controller
 
         if (! $this->canPublishWorkshop($workshop)) {
             return back()->withErrors([
-                'status' => 'Select a course that has at least one learning module before publishing the workshop.',
+                'status' => 'Complete all workshop requirements before publishing: workshop details, course modules and materials, quizzes, classroom package, and final assessment.',
             ]);
         }
 
@@ -327,9 +334,18 @@ class WorkshopController extends Controller
         ];
     }
 
-    private function availableCourses()
+    private function availableCourses(?User $trainer = null)
     {
-        return Course::forTrainer()
+        $query = Course::query();
+
+        if ($trainer) {
+            $query->where('trainer_id', $trainer->id);
+        } else {
+            $query->whereIn('trainer_id', auth()->user()->accessibleTrainerIds());
+        }
+
+        return $query
+            ->where('status', 'published')
             ->withCount('modules')
             ->with('modules')
             ->orderBy('title')
@@ -342,14 +358,38 @@ class WorkshopController extends Controller
 
     private function canPublishWorkshopFor(Course $course): bool
     {
-        return $course->modules()->exists();
+        return $course->isPublicationReady();
     }
 
     private function canPublishWorkshop(Workshop $workshop): bool
     {
-        $workshop->loadMissing(['course.modules', 'modules']);
+        $workshop->loadMissing([
+            'course.modules.materials',
+            'course.modules.quiz.questions.choices',
+            'classroomPackage',
+            'assessment.questions.choices',
+        ]);
 
-        return $workshop->ordered_modules->isNotEmpty();
+        $workshopInfoComplete = filled($workshop->title)
+            && $workshop->start_date
+            && $workshop->end_date
+            && $workshop->registration_deadline;
+
+        $courseReady = $workshop->course
+            && $workshop->course->isPublicationReady();
+
+        $packageReady = $workshop->classroomPackage
+            && filled($workshop->classroomPackage->title)
+            && $workshop->classroomPackage->is_published;
+
+        $assessmentReady = $workshop->assessment
+            && $workshop->assessment->is_published
+            && $workshop->assessment->questions->isNotEmpty();
+
+        return $workshopInfoComplete
+            && $courseReady
+            && $packageReady
+            && $assessmentReady;
     }
 
     private function ensureClassroomPackage(Workshop $workshop): ClassroomPackage

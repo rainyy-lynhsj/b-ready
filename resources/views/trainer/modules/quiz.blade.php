@@ -44,6 +44,9 @@
                         </span>
                     @endif
                 </div>
+                <p class="mt-1 text-sm text-slate-500">
+                    Add the quiz questions and answer choices that teachers will use to complete this module.
+                </p>
                 <p class="text-sm text-slate-500 mt-1">
                     {{ $course->title }} &bull; Module {{ $module->sequence }}: <strong>{{ $module->title }}</strong>
                 </p>
@@ -271,13 +274,7 @@
                     </div>
                 </section>
 
-                <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-                    <label class="flex items-center gap-2.5 text-sm font-semibold text-slate-800 cursor-pointer">
-                        <input type="checkbox" name="is_published" value="1" {{ old('is_published', $quiz->is_published) ? 'checked' : '' }}
-                            class="rounded border-slate-300 text-emerald-600 shadow-xs focus:ring-emerald-500">
-                        Publish quiz so registered teachers can take it
-                    </label>
-
+                <section class="flex flex-wrap items-center justify-end gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <div class="flex flex-wrap items-center gap-3">
                         <a href="{{ $coursePageUrl }}" class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Cancel</a>
                         <button type="submit" class="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 shadow-sm shadow-emerald-600/30 transition">Save quiz</button>

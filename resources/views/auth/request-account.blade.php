@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-6 text-center">
         <span class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Account request</span>
-        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">Request access</h1>
+        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">Request a B-READY Account</h1>
         <p class="mt-1.5 text-sm leading-6 text-slate-500">Submit your details for administrator review.</p>
     </div>
 
@@ -17,10 +17,27 @@
     <form method="POST" action="{{ route('account.request.store') }}" class="space-y-4">
         @csrf
 
-        <div>
-            <x-input-label for="name" :value="__('Full name')" />
-            <x-text-input id="name" class="mt-1.5 block w-full text-sm" type="text" name="name" :value="old('name')" required autofocus placeholder="Maria Santos" />
-            <x-input-error :messages="$errors->get('name')" class="mt-1" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <x-input-label for="last_name" :value="__('Last name')" />
+                <x-text-input id="last_name" class="mt-1.5 block w-full text-sm" type="text" name="last_name" :value="old('last_name')" required autofocus placeholder="Dela Cruz" />
+                <x-input-error :messages="$errors->get('last_name')" class="mt-1" />
+            </div>
+            <div>
+                <x-input-label for="first_name" :value="__('First name')" />
+                <x-text-input id="first_name" class="mt-1.5 block w-full text-sm" type="text" name="first_name" :value="old('first_name')" required placeholder="Maria" />
+                <x-input-error :messages="$errors->get('first_name')" class="mt-1" />
+            </div>
+            <div>
+                <x-input-label for="middle_name" :value="__('Middle Initial (Optional)')" />
+                <x-text-input id="middle_name" class="mt-1.5 block w-full text-sm" type="text" name="middle_name" :value="old('middle_name')" maxlength="1" placeholder="S" />
+                <x-input-error :messages="$errors->get('middle_name')" class="mt-1" />
+            </div>
+            <div>
+                <x-input-label for="suffix" :value="__('Suffix (Optional)')" />
+                <x-text-input id="suffix" class="mt-1.5 block w-full text-sm" type="text" name="suffix" :value="old('suffix')" placeholder="Jr., III" />
+                <x-input-error :messages="$errors->get('suffix')" class="mt-1" />
+            </div>
         </div>
 
         <div>
@@ -39,8 +56,8 @@
         </div>
 
         <div>
-            <x-input-label for="id_number" :value="__('School or ID number (Optional)')" />
-            <x-text-input id="id_number" class="mt-1.5 block w-full text-sm" type="text" name="id_number" :value="old('id_number')" placeholder="School name or ID number" />
+            <x-input-label for="id_number" :value="__('School / Teacher number (Optional)')" />
+            <x-text-input id="id_number" class="mt-1.5 block w-full text-sm" type="text" name="id_number" :value="old('id_number')" placeholder="School name or teacher number" />
             <x-input-error :messages="$errors->get('id_number')" class="mt-1" />
         </div>
 

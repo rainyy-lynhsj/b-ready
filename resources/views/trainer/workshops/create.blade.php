@@ -15,7 +15,6 @@
                 </div>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Schedule a session, attach a course, and set participant registration dates.</p>
             </div>
-            <a href="{{ route('trainer.workshops.index') }}" class="bready-secondary-button shrink-0">Back</a>
         </div>
     </div>
 

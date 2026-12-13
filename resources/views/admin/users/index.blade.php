@@ -22,9 +22,7 @@
     </div>
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
-        @if (session('new_user_provisioned.mail_sent'))
-            <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900">Invitation Submitted</p>
-        @elseif (session('new_user_provisioned'))
+        @if (session('new_user_provisioned'))
             @php
                 $prov = session('new_user_provisioned');
                 $invLink = $prov['invitation_url'] ?? $prov['login_url'];
@@ -129,6 +127,7 @@
                     <option value="">All Status</option>
                     <option value="active" @selected(request('status') === 'active')>Active</option>
                     <option value="inactive" @selected(request('status') === 'inactive')>Deactivated</option>
+                    <option value="pending" @selected(request('status') === 'pending')>Pending Request</option>
                 </select>
 
                 <div class="flex items-center gap-2">

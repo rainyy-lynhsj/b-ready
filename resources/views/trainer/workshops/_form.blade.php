@@ -102,6 +102,9 @@
                 <label for="course_id" class="block text-sm font-semibold text-slate-800 mb-1.5">
                     Associated Course <span class="text-red-500">*</span>
                 </label>
+                @php
+                    $selectedCourseId = (string) old('course_id', $workshop?->course_id ?? request('course_id'));
+                @endphp
                 <select
                     id="course_id"
                     name="course_id"
@@ -116,7 +119,7 @@
                             data-modules="{{ $course->modules_count ?? $course->modules->count() }}"
                             data-duration="{{ $course->estimated_duration ?? 0 }}"
                             data-status="{{ ucfirst($course->status) }}"
-                            @selected((string) old('course_id', $workshop?->course_id ?? request('course_id')) === (string) $course->id)
+                            @selected((string) $selectedCourseId === (string) $course->id)
                         >
                             {{ $course->title }} — {{ ucfirst($course->status) }}
                         </option>
@@ -124,16 +127,14 @@
                 </select>
                 @error('course_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
 
-                <!-- Dynamic Course Preview Box -->
                 <div id="coursePreviewBox" class="hidden mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-slate-800">Selected Curriculum Summary</span>
                         <span id="previewCourseStatus" class="px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
                     </div>
-                    <div class="flex items-center gap-4 text-slate-600">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
                         <span>Modules included: <strong id="previewModulesCount" class="text-slate-900">0</strong></span>
-                        <span>•</span>
-                        <span>Estimated duration: <strong id="previewDuration" class="text-slate-900">0</strong> mins</span>
+                        <span>Estimated duration: <strong id="previewDuration" class="text-slate-900">0 mins</strong></span>
                     </div>
                     <p id="previewReadinessNote" class="text-[11px] text-slate-500 pt-1"></p>
                 </div>
@@ -362,16 +363,15 @@
 </div>
 
 <script>
+    const workshopDescription = document.getElementById('description');
     const workshopCourse = document.getElementById('course_id');
     const workshopStatus = document.getElementById('status');
     const publishedStatus = workshopStatus ? workshopStatus.querySelector('option[value="published"]') : null;
-
     const previewBox = document.getElementById('coursePreviewBox');
     const previewStatus = document.getElementById('previewCourseStatus');
     const previewModules = document.getElementById('previewModulesCount');
     const previewDuration = document.getElementById('previewDuration');
     const previewNote = document.getElementById('previewReadinessNote');
-    const workshopDescription = document.getElementById('description');
 
     function resizeWorkshopDescription() {
         workshopDescription.style.height = 'auto';
@@ -395,11 +395,10 @@
         if (selectedCourse && selectedCourse.value) {
             previewBox.classList.remove('hidden');
             const isPublishable = selectedCourse.dataset.publishable === 'true';
-            const statusText = selectedCourse.dataset.status || 'Draft';
 
             previewModules.textContent = selectedCourse.dataset.modules || '0';
-            previewDuration.textContent = selectedCourse.dataset.duration || '0';
-            previewStatus.textContent = statusText;
+            previewDuration.textContent = (selectedCourse.dataset.duration || '0') + ' mins';
+            previewStatus.textContent = selectedCourse.dataset.status || 'Draft';
 
             if (isPublishable) {
                 previewStatus.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
@@ -407,7 +406,7 @@
                 previewNote.className = 'text-[11px] text-emerald-700 font-medium pt-1';
             } else {
                 previewStatus.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
-                previewNote.textContent = 'ℹ Course is currently in Draft or missing published module quizzes. You can save this workshop as a draft now and publish later.';
+                previewNote.textContent = 'Course is incomplete or missing published module quizzes. You can save this workshop as a draft.';
                 previewNote.className = 'text-[11px] text-amber-700 pt-1';
             }
         } else {
