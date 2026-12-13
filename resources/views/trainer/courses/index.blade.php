@@ -139,11 +139,6 @@
                 </div>
                 <p class="text-base font-bold text-slate-800">You don't have any courses yet.</p>
                 <p class="text-sm text-slate-500 mt-1">Create your first disaster preparedness training course to get started.</p>
-                <div class="mt-5">
-                    <a href="{{ route('trainer.courses.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-sm transition">
-                        Create Your First Course
-                    </a>
-                </div>
             </div>
         @endif
     </div>

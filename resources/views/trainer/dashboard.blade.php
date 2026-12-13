@@ -11,10 +11,18 @@
                 </p>
             </div>
             <div class="flex flex-wrap gap-3">
-                <a href="{{ route('trainer.courses.create') }}" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                    Create course
+                <a href="{{ isset($courses) && $courses->isNotEmpty() ? route('trainer.modules.create', $courses->first()->id) : route('trainer.courses.create') }}"
+                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Create module
                 </a>
-                <a href="{{ route('trainer.workshops.create') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                <a href="{{ route('trainer.workshops.create') }}"
+                   class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z"/>
+                    </svg>
                     Schedule workshop
                 </a>
             </div>
@@ -179,11 +187,6 @@
                         </div>
                         <p class="text-sm font-bold text-slate-800">No courses created yet.</p>
                         <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Create a course and add its learning modules.</p>
-                        <div class="mt-4">
-                            <a href="{{ route('trainer.courses.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-xs transition">
-                                Create course
-                            </a>
-                        </div>
                     </div>
                 @endif
             </div>
@@ -221,9 +224,6 @@
                     <div class="px-6 py-8 text-center">
                         <p class="text-sm font-semibold text-slate-800">No workshops yet</p>
                         <p class="mt-1 text-xs text-slate-500">Schedule a workshop when your course is ready.</p>
-                        <a href="{{ route('trainer.workshops.create') }}" class="mt-4 inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">
-                            Schedule workshop
-                        </a>
                     </div>
                 @endif
             </section>

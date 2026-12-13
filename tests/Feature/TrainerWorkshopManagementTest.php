@@ -96,15 +96,14 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->assertSee('Workshop sections');
 });
 
-test('trainer dashboard provides clear shortcuts and recent training activity', function () {
+test('trainer dashboard provides module and workshop shortcuts and recent training activity', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
 
     $this->actingAs($trainer)
         ->get(route('trainer.dashboard'))
         ->assertOk()
         ->assertSee('Manage courses, workshops, and teacher training activity.')
-        ->assertSee('Create course')
-        ->assertSee(route('trainer.courses.create'), false)
+        ->assertSee('Create module')
         ->assertSee('Schedule workshop')
         ->assertSee(route('trainer.workshops.create'), false)
         ->assertSee('Recent courses')

@@ -14,7 +14,7 @@
     @php($active = request()->routeIs(...$matches))
     <li>
         <a href="{{ route($destination) }}" @if ($active)aria-current="page"@endif
-           class="group flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 {{ $active ? 'bg-emerald-600 text-white' : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700' }}">
+           class="group flex min-h-10 items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 {{ $active ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 hover:shadow-sm' }}">
             <svg class="h-5 w-5 shrink-0 {{ $active ? 'text-white' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $icons[$icon] }}"/>
             </svg>
