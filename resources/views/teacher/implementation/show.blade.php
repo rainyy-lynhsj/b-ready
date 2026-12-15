@@ -145,7 +145,7 @@
             <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Student Results Matrix</h3>
-                    <p class="text-xs text-slate-500">Individual student scores and pass/fail accreditation evaluations.</p>
+                    <p class="text-xs text-slate-500">Percentages use each student score out of {{ $implementation->total_score }} points. Assessment: {{ $implementation->total_questions }} questions; passing mark {{ $implementation->passing_percentage }}%.</p>
                 </div>
                 <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
                     {{ $implementation->studentResults->count() }} Records
@@ -158,7 +158,7 @@
                         <tr>
                             <th class="p-4 w-16 text-center">#</th>
                             <th class="p-4">Student Identifier</th>
-                            <th class="p-4 text-center">Score</th>
+                            <th class="p-4 text-center">Score / Total Score</th>
                             <th class="p-4 text-center">Percentage</th>
                             <th class="p-4 text-right">Result</th>
                         </tr>
@@ -171,7 +171,7 @@
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="p-4 text-center font-bold text-slate-400">{{ $index + 1 }}</td>
                                 <td class="p-4 font-bold text-slate-900">{{ $res->student_identifier }}</td>
-                               <td class="p-4 text-center font-medium">{{ $res->score }} / {{ $res->total_questions }}</td>
+                                <td class="p-4 text-center font-medium">{{ $res->score }} / {{ $res->max_score ?? $implementation->total_score }}</td>
                                 <td class="p-4 text-center font-extrabold text-slate-800">{{ $res->percentage }}%</td>
                                 <td class="p-4 text-right">
                                     <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $isPassed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">

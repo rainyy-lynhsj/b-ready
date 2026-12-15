@@ -17,12 +17,37 @@ class WorkshopOversightController extends Controller
      */
     public function index(Request $request): View
     {
-        $workshops = Workshop::scheduled()->with(['trainer', 'course', 'teachers', 'classroomPackage'])
+        $query = Workshop::scheduled()->with(['trainer', 'course', 'teachers', 'classroomPackage'])
             ->withCount(['teachers', 'workshopModules'])
-            ->latest()
-            ->paginate(12);
+            ->latest();
 
-        return view('admin.workshops.index', compact('workshops'));
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($builder) use ($search) {
+                $builder->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('course', function ($courseQuery) use ($search) {
+                        $courseQuery->where('title', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('trainer', function ($trainerQuery) use ($search) {
+                        $trainerQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('status') && in_array($request->input('status'), ['draft', 'published', 'ongoing', 'unpublished', 'completed', 'cancelled'], true)) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $workshops = $query->paginate(12)->withQueryString();
+        $workshopStats = [
+            'total' => Workshop::count(),
+            'published' => Workshop::where('status', 'published')->count(),
+            'ongoing' => Workshop::where('status', 'ongoing')->count(),
+            'draft' => Workshop::where('status', 'draft')->count(),
+            'registered' => WorkshopTeacher::count(),
+        ];
+
+        return view('admin.workshops.index', compact('workshops', 'workshopStats'));
     }
 
     /**

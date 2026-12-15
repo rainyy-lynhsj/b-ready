@@ -23,15 +23,6 @@
 
     <!-- Courses Content -->
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6">
-        @if ($errors->any())
-            <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900" role="alert">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         @if ($courses->isNotEmpty())
             <div x-data="{ search: '', status: 'all' }" class="space-y-4">

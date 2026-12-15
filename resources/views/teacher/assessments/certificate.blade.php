@@ -7,7 +7,7 @@
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=playfair-display:400,600,700,900|montserrat:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
     <!-- Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -15,27 +15,41 @@
     <style>
         @media print {
             body {
-                background: white !important;
+                background: #063b39 !important;
                 padding: 0 !important;
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
             }
             .no-print {
                 display: none !important;
             }
             .certificate-container {
-                border-color: #d4af37 !important;
+                border-color: rgba(110, 231, 183, .65) !important;
                 box-shadow: none !important;
                 page-break-inside: avoid;
             }
+            @page {
+                size: landscape;
+                margin: 12mm;
+            }
         }
         .font-serif-title {
-            font-family: 'Playfair Display', Georgia, serif;
+            font-family: 'Figtree', sans-serif;
         }
         .font-sans-body {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Figtree', sans-serif;
+        }
+        .certificate-page {
+            background:
+                radial-gradient(circle at 72% 20%, rgba(45, 212, 191, .20), transparent 36%),
+                linear-gradient(145deg, #06272b, #063b39 72%, #06443c);
         }
     </style>
 </head>
-<body class="bg-slate-100 min-h-screen py-10 px-4 flex flex-col items-center justify-center font-sans-body">
+<body class="certificate-page relative min-h-screen overflow-hidden py-8 px-4 flex flex-col items-center justify-center font-sans-body text-white sm:py-10">
+    <div aria-hidden="true" class="pointer-events-none fixed -left-24 bottom-[-12rem] h-[30rem] w-[30rem] rounded-full border border-teal-100/10"></div>
+    <div aria-hidden="true" class="pointer-events-none fixed -left-10 bottom-[-9rem] h-[24rem] w-[24rem] rounded-full border border-teal-100/10"></div>
+
     <!-- Print / Action Toolbar -->
     <div class="no-print mb-6 flex items-center gap-4">
         <button type="button" 
@@ -48,32 +62,52 @@
         </button>
 
         <a href="{{ route('teacher.workshops.show', $workshop) }}" 
-           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors shadow-xs">
+           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white font-semibold text-xs hover:bg-white/15 transition-colors shadow-xs">
             &larr; Back to Workshop
         </a>
     </div>
 
     <!-- The Certificate Canvas -->
-    <div class="certificate-container w-full max-w-4xl bg-white rounded-3xl p-10 sm:p-14 shadow-2xl border-12 border-double border-amber-600/40 relative overflow-hidden text-center">
+    <div class="certificate-container relative w-full max-w-5xl overflow-hidden rounded-3xl border-4 border-double border-emerald-200/50 bg-[#063b39] p-7 text-center shadow-2xl sm:p-10 lg:p-12">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_20%,_rgba(45,212,191,.18),_transparent_36%),linear-gradient(145deg,_#06272b,_#063b39_72%,_#06443c)]"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -left-16 bottom-[-10rem] h-80 w-80 rounded-full border border-teal-100/10"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -left-8 bottom-[-7rem] h-64 w-64 rounded-full border border-teal-100/10"></div>
+
         <!-- Inner Decorative Golden Border -->
-        <div class="absolute inset-3 border-2 border-amber-500/30 rounded-2xl pointer-events-none"></div>
+        <div class="pointer-events-none absolute inset-3 rounded-2xl border border-emerald-100/20"></div>
 
         <!-- Watermark Shield Icon -->
-        <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
-            <svg class="w-96 h-96 text-slate-900" fill="currentColor" viewBox="0 0 24 24">
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.04]">
+            <svg class="h-96 w-96 text-white" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12v4.7c0 4.67-3.13 9.04-7 10.18-3.87-1.14-7-5.51-7-10.18V6.3l7-3.12z"/>
             </svg>
         </div>
 
-        <!-- Top Header Organization -->
-        <div class="relative z-10 space-y-2">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-white text-[11px] font-bold tracking-widest uppercase">
-                B-READY &bull; DISASTER PREPAREDNESS TRAINING PLATFORM
+        <!-- B-READY brand lockup from the sign-in design -->
+        <div class="relative z-10 mb-8 flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
+            <div class="flex items-center gap-4">
+                <div class="rounded-2xl bg-white p-2.5 shadow-[0_18px_45px_-18px_rgba(0,0,0,.45)] ring-1 ring-white/20">
+                    <x-application-logo class="h-16 w-auto sm:h-[4.5rem]" />
+                </div>
+                <div>
+                    <p class="text-base font-extrabold tracking-wide text-white">B-READY</p>
+                    <p class="mt-1 text-sm text-teal-100">Disaster Preparedness</p>
+                </div>
             </div>
-            <h1 class="font-serif-title text-3xl sm:text-5xl font-black tracking-tight text-slate-900 pt-4 uppercase">
+            <p class="text-sm font-bold tracking-wide text-teal-100 sm:text-right">
+                Prepare today.<br><span class="text-emerald-300">Protect tomorrow.</span>
+            </p>
+        </div>
+
+        <!-- Top Header Organization -->
+        <div class="relative z-10 space-y-2 border-t border-white/15 pt-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200/20 bg-emerald-200/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-100 backdrop-blur-sm">
+                Certificate <span class="text-emerald-300/70">&middot;</span> Learning <span class="text-emerald-300/70">&middot;</span> Readiness
+            </div>
+            <h1 class="font-serif-title pt-4 text-3xl font-black tracking-tight text-white sm:text-5xl">
                 Certificate of Completion
             </h1>
-            <p class="text-xs sm:text-sm font-semibold tracking-widest uppercase text-amber-700 pt-1">
+            <p class="pt-1 text-xs font-semibold uppercase tracking-widest text-emerald-300 sm:text-sm">
                 DISASTER RISK REDUCTION & MANAGEMENT ACCREDITATION
             </p>
             <span class="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider {{ $certification->status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
@@ -83,38 +117,38 @@
 
         <!-- Awarded to -->
         <div class="relative z-10 my-8 space-y-2">
-            <p class="text-xs italic text-slate-500 font-serif">This is proudly presented to</p>
-            <h2 class="font-serif-title text-3xl sm:text-4xl font-extrabold text-emerald-950 underline decoration-amber-500/60 decoration-2 underline-offset-8">
+            <p class="text-xs italic text-teal-100/75">This is proudly presented to</p>
+            <h2 class="font-serif-title text-3xl font-extrabold text-white underline decoration-emerald-300/70 decoration-2 underline-offset-8 sm:text-4xl">
                 {{ $teacher->name }}
             </h2>
-            <p class="text-xs font-semibold text-slate-500 pt-2 tracking-wide uppercase">
+            <p class="pt-2 text-xs font-semibold uppercase tracking-wide text-teal-100/75">
                 Certified Teacher / School Disaster Coordinator
             </p>
         </div>
 
-        <!-- Description & Course details -->
-        <div class="relative z-10 max-w-2xl mx-auto space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <!-- Workshop details -->
+        <div class="relative z-10 mx-auto max-w-2xl space-y-3 text-xs leading-relaxed text-teal-50/85 sm:text-sm">
             <p>
                 For successfully fulfilling all requirements, passing the rigorous competence examination, and mastering instructional methodologies in:
             </p>
-            <h3 class="font-serif-title text-lg sm:text-xl font-bold text-slate-900">
+            <h3 class="font-serif-title text-lg font-bold text-white sm:text-xl">
                 "{{ $workshop->title }}"
             </h3>
-            <p class="text-xs text-slate-500">
-                Course: {{ $workshop->course->title ?? 'DRR Foundation Curriculum' }} &bull; Completed on {{ $certification->certified_at->format('F d, Y') }}
+            <p class="text-xs text-teal-100/70">
+                Workshop: {{ $workshop->title }} &bull; Completed on {{ $certification->certified_at->format('F d, Y') }}
             </p>
         </div>
 
         <!-- Certificate Badge & Seal Section -->
-        <div class="relative z-10 mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 items-end pt-8 border-t border-slate-200">
+        <div class="relative z-10 mt-10 grid grid-cols-1 items-end gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
             <!-- Left: Lead Trainer Signature -->
             <div class="text-center sm:text-left space-y-1">
                 @if ($certification->status === 'approved')
-                    <div class="h-10 border-b border-slate-400 max-w-[200px] mx-auto sm:mx-0 flex items-end justify-center sm:justify-start pb-1">
-                        <span class="font-serif italic text-base text-emerald-900 font-semibold">{{ $certification->approver?->name ?? ($workshop->trainer?->name ?? 'DRR Master Trainer') }}</span>
+                    <div class="mx-auto flex h-10 max-w-[200px] items-end justify-center border-b border-white/40 pb-1 sm:mx-0 sm:justify-start">
+                        <span class="font-serif-title text-base font-semibold italic text-emerald-200">{{ $certification->approver?->name ?? ($workshop->trainer?->name ?? 'DRR Master Trainer') }}</span>
                     </div>
-                    <div class="text-[11px] font-bold text-slate-800 uppercase tracking-wider">Digitally signed by {{ $certification->approver?->name ?? ($workshop->trainer?->name ?? 'DRR Master Trainer') }}</div>
-                    <div class="text-[10px] text-slate-400">Approved {{ $certification->certified_at?->format('F d, Y') ?? now()->format('F d, Y') }}</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-white">Digitally signed by {{ $certification->approver?->name ?? ($workshop->trainer?->name ?? 'DRR Master Trainer') }}</div>
+                    <div class="text-[10px] text-teal-100/60">Approved {{ $certification->certified_at?->format('F d, Y') ?? now()->format('F d, Y') }}</div>
                 @else
                     <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold leading-relaxed text-amber-900 sm:max-w-[240px]">
                         Naghihintay pa ng beripikasyon at lagda mula sa DRR Trainer.
@@ -139,22 +173,22 @@
             </div>
 
             <!-- Right: Platform Director Signature -->
-            <div class="text-center sm:text-right space-y-1">
-                <div class="h-10 border-b border-slate-400 max-w-[200px] mx-auto sm:ml-auto flex items-end justify-center sm:justify-end pb-1">
-                    <span class="font-serif italic text-base text-slate-800 font-semibold">Dr. A. Valenzuela</span>
+            <div class="space-y-1 text-center sm:text-right">
+                <div class="mx-auto flex h-10 max-w-[200px] items-end justify-center border-b border-white/40 pb-1 sm:ml-auto sm:justify-end">
+                    <span class="font-serif-title text-base font-semibold italic text-white">Dr. A. Valenzuela</span>
                 </div>
-                <div class="text-[11px] font-bold text-slate-800 uppercase tracking-wider">Program Director</div>
-                <div class="text-[10px] text-slate-400">National DRR Council Partner</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-white">Program Director</div>
+                <div class="text-[10px] text-teal-100/60">National DRR Council Partner</div>
             </div>
         </div>
 
         <!-- Bottom Metadata: Certificate Number & Verification QR placeholder -->
-        <div class="relative z-10 mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400">
+        <div class="relative z-10 mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/15 pt-4 text-[11px] text-teal-100/60 sm:flex-row">
             <div>
-                Verification ID: <span class="font-mono font-bold text-slate-700">{{ $certification->certificate_number }}</span>
+                Verification ID: <span class="font-mono font-bold text-white">{{ $certification->certificate_number }}</span>
             </div>
             <div>
-                Authenticity verifiable at: <span class="font-mono text-emerald-600 font-semibold">https://bready.org/verify/{{ $certification->certificate_number }}</span>
+                Authenticity verifiable at: <span class="font-mono font-semibold text-emerald-300">https://bready.org/verify/{{ $certification->certificate_number }}</span>
             </div>
         </div>
     </div>

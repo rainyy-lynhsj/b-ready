@@ -19,43 +19,65 @@ class BrevoMailService
     {
         $brevoApiKey = config('services.brevo.api_key', env('BREVO_API_KEY'));
 
-        // 1. If Brevo REST API Key is configured (starts with xkeysib-), prioritize sending via Brevo v3 API directly
-        if (! empty($brevoApiKey) && str_starts_with($brevoApiKey, 'xkeysib-')) {
-            $apiResult = $this->sendViaBrevoApi($user, $plainPassword, $loginUrl, $brevoApiKey);
-            if ($apiResult['success']) {
-                return $apiResult;
+        // Prefer the Brevo API when configured. Do not retry through SMTP after
+        // an API error because a timeout may mean Brevo already accepted it.
+        if (is_string($brevoApiKey) && trim($brevoApiKey) !== '') {
+            if (! str_starts_with(trim($brevoApiKey), 'xkeysib-')) {
+                return [
+                    'success' => false,
+                    'method' => 'brevo_api',
+                    'message' => 'The Brevo API key is not valid. Add the API key from Brevo (it starts with xkeysib-) to BREVO_API_KEY.',
+                ];
             }
-            Log::warning('Brevo API delivery failed, falling back to SMTP: ' . $apiResult['message']);
+
+            $result = $this->sendViaBrevoApi($user, $plainPassword, $loginUrl, trim($brevoApiKey));
+            if (! $result['success']) {
+                Log::warning('Brevo API delivery failed: ' . $result['message']);
+            }
+
+            return $result;
         }
 
-        $driver = config('mail.default');
-        if ($driver === 'log') {
+        // SMTP remains a Brevo delivery option for installations that do not
+        // use the REST API. Explicitly select SMTP so the default Laravel
+        // mailer (for example, log or array) cannot report a false success.
+        $smtp = config('mail.mailers.smtp');
+        $smtpPassword = trim((string) ($smtp['password'] ?? ''));
+        $hasPlaceholderPassword = preg_match('/^(your_.*_here|placeholder|changeme)$/i', $smtpPassword) === 1;
+
+        $mailIsFaked = Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake;
+
+        if (! $mailIsFaked && (empty($smtp['host']) || empty($smtp['username']) || $smtpPassword === '' || $hasPlaceholderPassword)) {
             return [
                 'success' => false,
-                'method' => $driver,
-                'message' => 'The configured mailer writes to a log. Configure Brevo SMTP or its API to send invitations.',
+                'method' => 'brevo_smtp',
+                'message' => 'Brevo is not configured yet. Add a Brevo API key to BREVO_API_KEY, or set the Brevo SMTP username and password in MAIL_USERNAME and MAIL_PASSWORD.',
             ];
         }
 
         try {
-            Mail::to($user->email)->send(
+            Mail::mailer('smtp')->to($user->email)->send(
                 new UserInvitationMail($user, $plainPassword, $loginUrl)
             );
 
             return [
-                'success' => $driver !== 'array',
-                'method' => $driver,
-                'message' => $driver === 'array'
-                    ? 'The test mailer does not deliver email.'
-                    : 'The mail provider accepted the invitation.',
+                'success' => true,
+                'method' => 'brevo_smtp',
+                'message' => 'Brevo SMTP accepted the invitation.',
             ];
         } catch (\Throwable $e) {
-            Log::warning('Brevo SMTP delivery error: ' . $e->getMessage());
+            $exceptionMessage = $e->getMessage();
+            Log::warning('Brevo SMTP delivery error: ' . $exceptionMessage);
+
+            $userMessage = str_contains(strtolower($exceptionMessage), 'unauthorized ip address')
+                || str_contains($exceptionMessage, '525 5.7.1')
+                ? 'Brevo blocked this send because the server IP is not authorized. In Brevo, open Settings → Security → Authorized IPs and authorize the current public IP of the computer running B-READY, or turn off SMTP IP blocking. Then try sending again.'
+                : 'Brevo SMTP could not send the email. Check the SMTP key, verified sender address, and connection settings.';
 
             return [
                 'success' => false,
-                'method' => 'failed',
-                'message' => 'Check the mail provider settings or use the invitation link below.',
+                'method' => 'brevo_smtp',
+                'message' => $userMessage,
             ];
         }
     }
@@ -93,11 +115,13 @@ class BrevoMailService
                 return [
                     'success' => true,
                     'method' => 'brevo_api',
-                    'message' => "Matagumpay na naipadala ang login credentials at link kay {$user->email} gamit ang Brevo API!",
+                    'message' => "Brevo accepted the account setup email for {$user->email}.",
                 ];
             }
 
-            $errorMessage = $response->json('message') ?? $response->body();
+            $errorMessage = $response->json('message')
+                ?? $response->json('code')
+                ?? 'Brevo rejected the request. Check the API key and verified sender.';
 
             return [
                 'success' => false,
@@ -105,10 +129,12 @@ class BrevoMailService
                 'message' => "Brevo API error: {$errorMessage}",
             ];
         } catch (\Throwable $e) {
+            Log::warning('Brevo API network error: ' . $e->getMessage());
+
             return [
                 'success' => false,
                 'method' => 'brevo_api',
-                'message' => "Brevo API network exception: " . $e->getMessage(),
+                'message' => 'Could not connect to Brevo. Check the server network connection and try again.',
             ];
         }
     }

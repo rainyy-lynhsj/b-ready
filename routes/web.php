@@ -86,6 +86,8 @@ Route::middleware(['auth', 'role:trainer', 'trainer.password', 'verified'])->gro
         ->name('trainer.workshops.materials.index');
     Route::get('/trainer/workshops/{workshop}/progress', [TrainingMonitorController::class, 'progress'])
         ->name('trainer.workshops.progress');
+    Route::post('/trainer/workshops/{workshop}/modules/{module}/participants/{teacher}/reset-quiz', [TrainingMonitorController::class, 'resetModuleQuizAttempts'])
+        ->name('trainer.workshops.modules.reset-quiz');
     Route::get('/trainer/workshops/{workshop}/assessment', [TrainerAssessmentController::class, 'edit'])
         ->name('trainer.workshops.assessment.edit');
     Route::put('/trainer/workshops/{workshop}/assessment', [TrainerAssessmentController::class, 'update'])

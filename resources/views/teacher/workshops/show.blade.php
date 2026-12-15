@@ -33,7 +33,7 @@
                 <div class="flex-1">
                     <div class="flex items-center gap-2">
                         <span class="inline-block text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-1">
-                            {{ $workshop->course->title ?? 'DRR Training Course' }}
+                            Workshop
                         </span>
                         <span class="inline-block text-xs font-semibold text-slate-500">
                             {{ $workshop->course->estimated_duration ?? '4' }} Hours Total
@@ -45,7 +45,7 @@
                     </h2>
 
                     <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-                        {{ $workshop->description ?? ($workshop->course->description ?? 'Disaster Preparedness and Risk Reduction Training.') }}
+                        {{ $workshop->description ?? 'Disaster Preparedness and Risk Reduction Training.' }}
                     </p>
 
                     <!-- Trainer details -->
@@ -140,7 +140,7 @@
             <div class="lg:col-span-2 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Course Syllabus & Sequential Modules</h3>
+                        <h3 class="text-lg font-bold text-slate-900">Workshop Modules & Sequential Learning</h3>
                         <p class="text-xs text-slate-500">Modules must be completed sequentially to unlock the final assessment.</p>
                     </div>
                 </div>
@@ -155,7 +155,7 @@
                             </span>
                             <div>
                                 <div class="text-xs font-bold text-emerald-950">Registration Required to Begin</div>
-                                <div class="text-[11px] text-emerald-800">Register first to take this training course. Once registered, you will start immediately with Module 1.</div>
+                                <div class="text-[11px] text-emerald-800">Register for this workshop to begin the modules. You will start with Module 1.</div>
                             </div>
                         </div>
                         <form method="POST" action="{{ route('teacher.workshops.register', $workshop) }}" class="shrink-0">

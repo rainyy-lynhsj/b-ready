@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use App\Models\AssessmentAttempt;
 use App\Models\Certification;
-use App\Models\Course;
 use App\Models\ModuleProgress;
 use App\Models\Workshop;
 use App\Models\WorkshopTeacher;
@@ -27,14 +26,11 @@ class WorkshopController extends Controller
         $query = Workshop::scheduled()->whereIn('status', ['published', 'ongoing'])
             ->with(['trainer', 'course.modules', 'modules', 'assessment']);
 
-        // Search across workshop title/description, course title, and module titles/descriptions
+        // Search workshops by their title, description, or included modules.
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhereHas('course', function ($cq) use ($search) {
-                        $cq->where('title', 'like', "%{$search}%");
-                    })
                     ->orWhere(function ($moduleQuery) use ($search) {
                         $moduleQuery->whereHas('modules', function ($mq) use ($search) {
                                 $mq->where('title', 'like', "%{$search}%")
@@ -52,20 +48,6 @@ class WorkshopController extends Controller
         }
 
         $workshops = $query->latest('start_date')->paginate(9)->withQueryString();
-        $publishedCourses = Course::published()->with('trainer')->withCount('modules')
-            ->withExists(['selfPacedWorkshop as is_registered' => fn ($workshops) => $workshops
-                ->whereHas('workshopTeachers', fn ($enrollment) => $enrollment
-                    ->where('teacher_id', $teacher->id)->whereIn('status', ['registered', 'enrolled', 'completed']))]);
-        if ($search !== '') {
-            $publishedCourses->where(fn ($courses) => $courses
-                ->where('title', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%")
-                ->orWhereHas('modules', fn ($modules) => $modules
-                    ->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")));
-        }
-        $publishedCourses = $publishedCourses->latest()->paginate(9, ['*'], 'courses_page')->withQueryString();
-
         // Fetch enrolled workshop IDs for current teacher (check workshop_teachers)
         $enrolledWorkshopIds = WorkshopTeacher::where(function ($q) use ($teacher) {
             $q->where('teacher_id', $teacher->id)->orWhere('user_id', $teacher->id);
@@ -74,7 +56,7 @@ class WorkshopController extends Controller
             ->pluck('workshop_id')
             ->toArray();
 
-        return view('teacher.workshops.index', compact('workshops', 'enrolledWorkshopIds', 'publishedCourses'));
+        return view('teacher.workshops.index', compact('workshops', 'enrolledWorkshopIds'));
     }
 
     /**
@@ -307,7 +289,7 @@ class WorkshopController extends Controller
     /**
      * Enroll the authenticated teacher in a workshop.
      * Inserts a record into workshop_teachers (user_id, workshop_id). Prevents duplicate entries.
-     * Automatically redirects the teacher to the first module in sequence.
+     * Redirects newly registered teachers to the workshop overview before module access.
      */
     public function join(Request $request, Workshop $workshop): RedirectResponse
     {
@@ -355,12 +337,6 @@ class WorkshopController extends Controller
                     ]
                 );
             }
-        }
-
-        // Start registered teachers at the first module in this workshop's sequence.
-        if ($firstModule && ! $request->boolean('stay_on_overview')) {
-            return redirect()->route('teacher.learning.module', [$workshop, $firstModule])
-                ->with('success', "You have successfully registered for {$workshop->title}! Your training course begins with Module " . (data_get($firstModule, 'pivot.sequence') ?? $firstModule->sequence) . ": {$firstModule->title}.");
         }
 
         return redirect()->route('teacher.workshops.show', $workshop)

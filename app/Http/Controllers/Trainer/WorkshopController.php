@@ -87,22 +87,11 @@ class WorkshopController extends Controller
             ]);
         }
 
-        $status = $validated['status'] ?? 'draft';
-        if ($status === 'published' && ! $this->canPublishWorkshopFor($course)) {
-            return back()->withInput()->withErrors([
-                'status' => 'Complete the course modules, materials, quizzes, classroom package, and final assessment before publishing the workshop.',
-            ]);
-        }
-
         $workshop = Workshop::create([
             ...$validated,
-            'status' => $status,
+            'status' => $validated['status'] ?? 'draft',
             'trainer_id' => $request->user()->id,
         ]);
-
-        if ($status === 'published') {
-            $this->ensureClassroomPackage($workshop);
-        }
 
         return redirect()
             ->route('trainer.workshops.index')
@@ -329,7 +318,7 @@ class WorkshopController extends Controller
             'end_date' => ['required', 'date', 'after:start_date'],
             'registration_deadline' => ['required', 'date', 'before_or_equal:start_date'],
             'status' => $isCreating
-                ? ['nullable', Rule::in(['draft', 'published'])]
+                ? ['nullable', Rule::in(['draft'])]
                 : ['required', Rule::in(['draft', 'published', 'unpublished', 'ongoing'])],
         ];
     }

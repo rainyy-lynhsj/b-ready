@@ -116,22 +116,7 @@
 
     <div class="w-full px-4 sm:px-6 lg:px-6 mt-6 space-y-6">
 
-            @if ($errors->any())
-                <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 shadow-sm">
-                    <p class="font-bold">Please resolve the following:</p>
-                    <ul class="mt-1.5 list-disc list-inside text-xs text-red-700 space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
-            @if (session('success'))
-                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900 shadow-sm">
-                    {{ session('success') }}
-                </div>
-            @endif
 
             @if (! $workshop && $course->status === 'published' && $course->workshops->whereIn('status', ['published', 'ongoing'])->isEmpty())
                 @php
@@ -169,53 +154,27 @@
 
             <div class="grid grid-cols-1 gap-6 items-start xl:grid-cols-[minmax(0,1fr)_20rem]">
                 <div class="min-w-0 space-y-6">
-                    <!-- Course Metadata Summary Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Learning Objectives</p>
-                        <p class="mt-1.5 text-sm text-slate-700 whitespace-pre-line leading-relaxed">{{ $course->learning_objectives }}</p>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Target Participants</p>
-                        <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">{{ $course->target_participants }}</p>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Estimated Duration</p>
-                        <p class="mt-1 text-2xl font-extrabold text-slate-900">
-                            @if ($course->estimated_duration >= 60 && $course->estimated_duration % 60 === 0)
-                                {{ intdiv($course->estimated_duration, 60) }} <span class="text-sm font-semibold text-slate-500">hours</span>
-                            @else
-                                {{ $course->estimated_duration }} <span class="text-sm font-semibold text-slate-500">minutes</span>
-                            @endif
-                        </p>
-                        <p class="mt-1 text-xs text-slate-500">
-                            {{ $modules->count() }} {{ Str::plural('module', $modules->count()) }} configured
-                        </p>
-                    </div>
-                </div>
-            </div>
+            @if (! $workshop && $course->status !== 'published')
+                <nav aria-label="Course creation steps" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <ol class="grid grid-cols-3 divide-x divide-slate-200 text-xs sm:text-sm">
+                        <li>
+                            <a href="{{ route('trainer.courses.edit', $courseRoute) }}" class="block h-full px-3 py-4 font-medium text-slate-500 transition hover:bg-slate-50 sm:px-6">
+                                Course details
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#modules" aria-current="{{ $canPublishCourse ? 'false' : 'step' }}" class="block h-full border-b-2 {{ $canPublishCourse ? 'border-transparent text-slate-500 hover:bg-slate-50' : 'border-emerald-600 bg-emerald-50 font-bold text-emerald-900' }} px-3 py-4 transition sm:px-6">
+                                Modules and quizzes
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#review-publish" aria-current="{{ $canPublishCourse ? 'step' : 'false' }}" class="block h-full border-b-2 {{ $canPublishCourse ? 'border-emerald-600 bg-emerald-50 font-bold text-emerald-900' : 'border-transparent text-slate-500 hover:bg-slate-50' }} px-3 py-4 transition sm:px-6">
+                                Review and publish
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+            @endif
 
             <!-- Modules Section -->
             <div class="space-y-5">
@@ -235,7 +194,7 @@
                     </div>
                 @endif
 
-                <div class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                <div id="modules" class="scroll-mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="text-xl font-bold text-slate-900 tracking-tight">Course Modules</h2>
                         <p class="text-sm text-slate-500 mt-0.5">Sequential learning units, training materials, and module quizzes.</p>
@@ -645,8 +604,8 @@
                         </a>
                     </div>
                 @endif
-                @if (! $workshop && $course->status !== 'published' && $modules->isNotEmpty())
-                    <div class="border-t border-slate-200 pt-5">
+                @if (! $workshop && $course->status !== 'published')
+                    <div id="review-publish" class="scroll-mt-6 border-t border-slate-200 pt-5">
                         @if ($canPublishCourse)
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div>

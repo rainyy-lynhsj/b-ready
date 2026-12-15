@@ -13,9 +13,11 @@ test('public registration requires admin approval via account request', function
     $response->assertSee('Request a B-READY Account');
 
     $postResponse = $this->post('/register', [
-        'name' => 'Stranger',
+        'last_name' => 'Stranger',
+        'first_name' => 'Guest',
         'email' => 'stranger@gmail.com',
         'role' => 'teacher',
+        'id_number' => 'TEACHER-001',
     ]);
     $postResponse->assertSessionHas('request_submitted');
     $this->assertGuest();
@@ -50,12 +52,16 @@ test('approving a pending account generates an invitation and sends it to the re
         ]);
 
     $response->assertRedirect(route('admin.users.index'));
-    $response->assertSessionHas('new_user_provisioned');
+    $response->assertSessionHas('success');
 
     $pending->refresh();
     expect($pending->verification_status)->toBe('approved');
     expect($pending->is_active)->toBeTrue();
     expect($pending->invitation_token)->not->toBeNull();
+
+    \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\UserInvitationMail::class, function ($mail) use ($pending) {
+        return $mail->hasTo($pending->email);
+    });
 });
 
 test('login page displays clean login form and does not show public register link or hardcoded demo credentials', function () {
@@ -129,6 +135,7 @@ test('regular users cannot access admin portal', function () {
 });
 
 test('super admin can manage users, assign roles, and grant permissions', function () {
+    \Illuminate\Support\Facades\Mail::fake();
     $admin = User::where('email', 'adminbready@gmail.com')->firstOrFail();
 
     // 1. Visit users list
@@ -148,7 +155,7 @@ test('super admin can manage users, assign roles, and grant permissions', functi
     ]);
 
     $postResponse->assertRedirect(route('admin.users.index'));
-    $postResponse->assertSessionHas('new_user_provisioned');
+    $postResponse->assertSessionMissing('new_user_provisioned');
 
     $createdUser = User::where('email', 'custom.trainer@example.com')->firstOrFail();
     expect($createdUser->role)->toBe('trainer');
@@ -156,6 +163,10 @@ test('super admin can manage users, assign roles, and grant permissions', functi
     expect($createdUser->hasPermission('workshops.manage'))->toBeTrue();
     expect($createdUser->hasPermission('reports.view'))->toBeTrue();
     expect($createdUser->hasPermission('courses.manage'))->toBeFalse(); // Not granted in custom permissions
+
+    \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\UserInvitationMail::class, function ($mail) use ($createdUser) {
+        return $mail->hasTo($createdUser->email);
+    });
 
     // 3. Edit user permissions
     $updateResponse = $this->actingAs($admin)->put(route('admin.users.update', $createdUser), [
@@ -303,14 +314,11 @@ test('newly provisioned teacher receives email invitation and is required to cha
     ]);
 
     $response->assertRedirect(route('admin.users.index'));
-    $response->assertSessionHas('new_user_provisioned');
-    $response->assertSessionHas('new_user_provisioned.mail_sent', true);
+    $response->assertSessionHas('success');
     $this->assertAuthenticatedAs($admin);
     $this->get(route('admin.users.index'))
         ->assertOk()
-        ->assertSee('INVITATION LINK READY')
-        ->assertSee('Open in Gmail')
-        ->assertSee('Copy Invitation Link');
+        ->assertSee('Account created and invitation email sent');
 
     \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\UserInvitationMail::class, function ($mail) {
         $portalLoginUrl = rtrim(config('app.url'), '/') . route('login', absolute: false);

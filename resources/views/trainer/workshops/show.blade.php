@@ -95,16 +95,6 @@
     <!-- Main Content -->
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
 
-        @if ($errors->any())
-            <div class="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-900 shadow-sm">
-                <p class="font-bold">Please fix the following:</p>
-                <ul class="mt-1.5 list-disc list-inside text-xs text-red-700 space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         @php
             $activeSection = request()->query('section', 'overview');
@@ -137,6 +127,8 @@
             $quizReadyCount = $modules->filter(
                 fn ($module) => $workshop->course && $workshop->course->isModuleQuizReady($module)
             )->count();
+            $courseReady = $workshop->course && $workshop->course->isPublicationReady();
+            $courseMissingItems = $workshop->course?->publicationMissingItems() ?? [];
 
             $readinessItems = [
                 [
@@ -154,11 +146,15 @@
                     'action' => 'Edit settings',
                 ],
                 [
-                    'label' => 'Course modules',
-                    'status' => $modules->isNotEmpty() ? 'Complete' : 'Incomplete',
-                    'detail' => $modules->count().' module(s); '.$quizReadyCount.' quiz-ready.',
-                    'href' => route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'course']),
-                    'action' => 'View modules',
+                    'label' => 'Course content and quizzes',
+                    'status' => $courseReady ? 'Complete' : 'Incomplete',
+                    'detail' => $courseReady
+                        ? $modules->count().' module(s) and all course requirements are ready.'
+                        : ($courseMissingItems[0] ?? ($modules->count().' module(s); '.$quizReadyCount.' quiz-ready.')),
+                    'href' => $workshop->course_id
+                        ? route('trainer.courses.show', ['id' => $workshop->course_id, 'workshop_id' => $workshop->id])
+                        : route('trainer.workshops.edit', $workshop),
+                    'action' => 'Continue course setup',
                 ],
                 [
                     'label' => 'Classroom package',
@@ -368,16 +364,12 @@
                                         value="{{ old('title', $pkg?->title ?? $workshop->title . ' — Classroom Package') }}"
                                         class="block w-full rounded-xl border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500/20">
                                 </div>
-                                <div class="flex items-end justify-between gap-3">
+                                <div class="flex items-end">
                                     <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 pb-2.5 cursor-pointer">
                                         <input type="checkbox" name="is_published" value="1" {{ old('is_published', $pkg?->is_published ?? true) ? 'checked' : '' }}
                                             class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                                         Available to certified teachers
                                     </label>
-                                    <button type="submit"
-                                        class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition shrink-0">
-                                        Save Package Details
-                                    </button>
                                 </div>
                             </div>
                             <div>
@@ -550,18 +542,37 @@
             <!-- Workshop readiness -->
             @if ($activeSection === 'overview')
             <div class="space-y-6">
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                <div id="workshop-readiness" class="scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                    @php
+                        $completedReadinessCount = collect($readinessItems)->where('status', 'Complete')->count();
+                        $nextReadinessItem = collect($readinessItems)->first(fn ($item) => $item['status'] !== 'Complete');
+                    @endphp
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 class="text-base font-bold text-slate-900">Workshop Readiness</h3>
+                            <h3 class="text-base font-bold text-slate-900">Continue setup and publish</h3>
                             <p class="mt-1 text-xs leading-5 text-slate-500">
-                                Complete every checklist item before publishing this workshop.
+                                Complete each step below. Your next required step is highlighted.
                             </p>
                         </div>
                         <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ in_array($workshop->status, ['published', 'ongoing'], true) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">
                             {{ in_array($workshop->status, ['published', 'ongoing'], true) ? 'Published' : ucfirst($workshop->status) }}
                         </span>
                     </div>
+
+                    @if ($nextReadinessItem && ! in_array($workshop->status, ['published', 'ongoing'], true))
+                        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                            <p class="text-[11px] font-bold uppercase tracking-wide text-emerald-800">Next step · {{ $completedReadinessCount + 1 }} of {{ count($readinessItems) }}</p>
+                            <p class="mt-1 text-sm font-bold text-slate-900">{{ $nextReadinessItem['label'] }}</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-600">{{ $nextReadinessItem['detail'] }}</p>
+                            <a href="{{ $nextReadinessItem['href'] }}" class="mt-3 inline-flex items-center rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                                {{ $nextReadinessItem['action'] }} <span class="ml-2" aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    @elseif (! $nextReadinessItem)
+                        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
+                            All setup steps are complete. This workshop is ready to publish.
+                        </div>
+                    @endif
 
                     <ul class="mt-4 divide-y divide-slate-100">
                         @foreach ($readinessItems as $item)

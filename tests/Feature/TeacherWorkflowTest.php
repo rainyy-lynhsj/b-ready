@@ -70,7 +70,7 @@ test('teacher can view my workshops', function () {
     $response->assertSee('Comprehensive Typhoon & Flood Safety');
 });
 
-test('teacher can enroll in an open workshop and starts at module 1', function () {
+test('teacher can enroll in an open workshop and lands on the workshop overview', function () {
     $teacher = User::factory()->create([
         'role' => 'teacher',
         'email_verified_at' => now(),
@@ -81,11 +81,7 @@ test('teacher can enroll in an open workshop and starts at module 1', function (
 
     $response = $this->actingAs($teacher)->post(route('teacher.workshops.join', ['workshop' => $workshop->id]));
 
-    if ($firstModule) {
-        $response->assertRedirect(route('teacher.learning.module', ['workshop' => $workshop->id, 'module' => $firstModule->id]));
-    } else {
-        $response->assertRedirect(route('teacher.workshops.show', ['workshop' => $workshop->id]));
-    }
+    $response->assertRedirect(route('teacher.workshops.show', ['workshop' => $workshop->id]));
 
     $this->assertDatabaseHas('workshop_teachers', [
         'workshop_id' => $workshop->id,

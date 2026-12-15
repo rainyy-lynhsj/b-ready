@@ -30,16 +30,6 @@
             </ol>
 
             <div class="space-y-6 p-5 sm:p-7 lg:p-8">
-                @if ($errors->any())
-                    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-                        <p class="font-bold">Check these fields and try again.</p>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
 
                 <div>
                     <label for="title" class="{{ $labelClasses }}">Course title</label>
@@ -62,7 +52,7 @@
                         <label for="estimated_duration" class="{{ $labelClasses }}">Estimated course time</label>
                         <div class="mt-2 flex items-start gap-3">
                             <input id="estimated_duration" name="estimated_duration" type="number" value="{{ old('estimated_duration') }}" min="1" placeholder="45" required class="{{ $inputClasses }}">
-                            <select name="estimated_duration_unit" aria-label="Duration unit" class="mt-0 shrink-0 rounded-xl border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-xs transition-all duration-200 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+                            <select name="estimated_duration_unit" aria-label="Duration unit" class="mt-0 min-w-[7rem] shrink-0 rounded-xl border border-slate-400 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-200 hover:border-emerald-500 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100">
                                 <option value="minutes" @selected(old('estimated_duration_unit', 'minutes') === 'minutes')>Minutes</option>
                                 <option value="hours" @selected(old('estimated_duration_unit') === 'hours')>Hours</option>
                             </select>
@@ -70,24 +60,6 @@
                     </div>
                 </div>
 
-                @if ($mainCourses->isNotEmpty())
-                    <details class="rounded-xl border border-slate-200 bg-slate-50 p-4" @if (old('parent_id')) open @endif>
-                        <summary class="cursor-pointer text-sm font-semibold text-slate-800">Use an existing course (optional)</summary>
-                        <div class="mt-3 space-y-3">
-                            <label for="parent_id" class="{{ $labelClasses }}">Base course</label>
-                            <select id="parent_id" name="parent_id" class="{{ $inputClasses }}">
-                                <option value="">Select a course</option>
-                                @foreach ($mainCourses as $mainCourse)
-                                    <option value="{{ $mainCourse->id }}" @selected((string) old('parent_id') === (string) $mainCourse->id)>{{ $mainCourse->title }}</option>
-                                @endforeach
-                            </select>
-                            <label class="flex items-start gap-2 text-sm text-slate-700">
-                                <input type="checkbox" name="copy_modules" value="1" @checked(old('copy_modules')) class="mt-0.5 rounded border-slate-300 text-emerald-700">
-                                Copy modules, materials, and quizzes from the selected course
-                            </label>
-                        </div>
-                    </details>
-                @endif
             </div>
 
             <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-5 py-4 sm:px-6 lg:px-7">

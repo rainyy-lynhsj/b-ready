@@ -78,8 +78,7 @@ test('trainers can manage their workshops from the trainer portal', function () 
         ->get(route('trainer.workshops.edit', $workshop))
         ->assertOk()
         ->assertSee('Edit Workshop')
-        ->assertSee('class="mt-6 w-full px-4 sm:px-6 lg:px-8"', false)
-        ->assertSee('class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"', false);
+        ->assertSee('Update the schedule');
 
     $this->actingAs($trainer)
         ->get(route('trainer.workshops.show', $workshop))

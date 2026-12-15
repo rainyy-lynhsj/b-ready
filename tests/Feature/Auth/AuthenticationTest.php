@@ -12,7 +12,7 @@ test('login screen can be rendered', function () {
         ->assertSee('Prepare today.')
         ->assertSee('Protect tomorrow.')
         ->assertSee('B-READY Account')
-        ->assertSee('lg:grid-cols-[minmax(0,1fr)_minmax(360px,27.5vw)]', false);
+        ->assertSee('lg:grid-cols-[minmax(520px,64%)_minmax(380px,36%)]', false);
 });
 
 test('homepage sends guests directly to login', function () {

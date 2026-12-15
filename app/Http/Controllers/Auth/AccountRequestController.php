@@ -40,7 +40,12 @@ class AccountRequestController extends Controller
             'suffix' => ['nullable', 'string', 'max:50'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'role' => ['required', 'in:teacher,trainer'],
-            'id_number' => ['nullable', 'string', 'max:100'],
+            'id_number' => [
+                'exclude_unless:role,teacher',
+                'required_if:role,teacher',
+                'string',
+                'max:100',
+            ],
         ]);
 
         if (! filled($validated['first_name'] ?? null) && ! filled($validated['name'] ?? null)) {

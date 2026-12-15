@@ -28,16 +28,6 @@
             </div>
         @endif
 
-        @if ($errors->any())
-            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-xs">
-                <p class="font-bold mb-1">Please fix the following validation errors:</p>
-                <ul class="list-disc pl-5 space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-6">
             @csrf

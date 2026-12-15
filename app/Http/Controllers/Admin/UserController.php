@@ -154,19 +154,10 @@ class UserController extends Controller
         $invitationUrl = $portalUrl . route('invitation.accept', $token, absolute: false);
         $mailResult = $this->brevoMailService->sendInvitation($user, $validated['password'], $invitationUrl);
 
-        $redirect = redirect()->route('admin.users.index')
-            ->with('new_user_provisioned', [
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'login_url' => $portalUrl . route('login', absolute: false),
-                'invitation_url' => $invitationUrl,
-                'mail_sent' => $mailResult['success'],
-                'mail_message' => $mailResult['message'],
-            ]);
+        $redirect = redirect()->route('admin.users.index');
 
         if ($mailResult['success']) {
-            return $redirect;
+            return $redirect->with('success', "Account created and invitation email sent to {$user->email}.");
         }
 
         return $redirect->with('warning', "Account created for {$user->name}. The invitation could not be emailed. {$mailResult['message']}");
@@ -271,16 +262,13 @@ class UserController extends Controller
                 $invitationUrl
             );
 
-            return redirect()->route('admin.users.index')
-                ->with('new_user_provisioned', [
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'login_url' => $portalUrl . route('login', absolute: false),
-                    'invitation_url' => $invitationUrl,
-                    'mail_sent' => $mailResult['success'],
-                    'mail_message' => $mailResult['message'],
-                ]);
+            $redirect = redirect()->route('admin.users.index');
+
+            if ($mailResult['success']) {
+                return $redirect->with('success', "Account approved and invitation email sent to {$user->email}.");
+            }
+
+            return $redirect->with('warning', "Account approved for {$user->name}, but the invitation could not be emailed. {$mailResult['message']}");
         }
 
         return redirect()->route('admin.users.index')
@@ -309,29 +297,26 @@ class UserController extends Controller
      */
     public function sendInvitationLink(User $user): RedirectResponse
     {
-        $token = $user->invitation_token ?: Str::random(48);
+        $token = Str::random(48);
         $tempPassword = 'BReady-' . Str::upper(Str::random(4)) . '!';
 
-        $user->update([
+        $user->forceFill([
+            'password' => Hash::make($tempPassword),
+            'must_change_password' => true,
             'invitation_token' => $token,
             'invitation_sent_at' => now(),
-        ]);
+        ])->save();
 
         $invitationUrl = route('invitation.accept', $token);
         $mailResult = $this->brevoMailService->sendInvitation($user, $tempPassword, $invitationUrl);
 
+        if (! $mailResult['success']) {
+            return redirect()->route('admin.users.index')
+                ->with('warning', "The invitation email was not sent to {$user->email}. {$mailResult['message']}");
+        }
+
         return redirect()->route('admin.users.index')
-            ->with('new_user_provisioned', [
-                'name' => $user->name,
-                'email' => $user->email,
-                'password' => $tempPassword,
-                'role' => $user->role,
-                'login_url' => route('login'),
-                'invitation_url' => $invitationUrl,
-                'mail_sent' => $mailResult['success'],
-                'mail_message' => $mailResult['message'],
-            ])
-            ->with('success', "Generated DRR Invitation Link for '{$user->name}' ({$user->email}). You can copy the link or send it directly via Gmail below!");
+            ->with('success', "A new invitation email was sent to {$user->email}. The temporary password was updated.");
     }
 
     /**

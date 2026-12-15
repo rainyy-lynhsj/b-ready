@@ -81,5 +81,44 @@
                 </div>
             @endif
         </div>
+
+        <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-bold text-slate-900">Module Quiz Attempt Recovery</h2>
+                <p class="mt-1 text-xs text-slate-500">Reset failed attempts for a teacher if additional attempts should be allowed.</p>
+            </div>
+            @foreach ($participants as $participant)
+                @foreach ($participant->module_attempts as $moduleAttempt)
+                    @if ($moduleAttempt->attempt_count > 0)
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 last:border-b-0">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">{{ $participant->teacher->name }} — {{ $moduleAttempt->module->title }}</p>
+                                <p class="mt-1 text-xs {{ $moduleAttempt->exhausted ? 'text-rose-700' : 'text-slate-500' }}">
+                                    {{ $moduleAttempt->attempt_count }} / {{ $moduleAttempt->assessment->max_attempts }} attempts
+                                    @if ($moduleAttempt->latest_attempt)
+                                        · Latest result: {{ ucfirst($moduleAttempt->latest_attempt->result) }}
+                                    @endif
+                                </p>
+                            </div>
+                            @if ($moduleAttempt->exhausted)
+                                <form method="POST"
+                                      action="{{ route('trainer.workshops.modules.reset-quiz', [$workshop, $moduleAttempt->module, $participant->teacher]) }}"
+                                      onsubmit="return confirm('Reset failed quiz attempts for this teacher and module?');">
+                                    @csrf
+                                    <button type="submit"
+                                            class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100">
+                                        Reset Quiz Attempts
+                                    </button>
+                                </form>
+                            @else
+                                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                                    No reset needed
+                                </span>
+                            @endif
+                        </div>
+                    @endif
+                @endforeach
+            @endforeach
+        </div>
     </div>
 </x-layouts.trainer>

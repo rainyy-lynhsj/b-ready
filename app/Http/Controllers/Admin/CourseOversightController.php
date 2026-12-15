@@ -16,12 +16,34 @@ class CourseOversightController extends Controller
      */
     public function index(Request $request): View
     {
-        $courses = Course::with('trainer')
+        $query = Course::with('trainer')
             ->withCount(['modules', 'workshops' => fn ($query) => $query->scheduled()])
-            ->latest()
-            ->paginate(12);
+            ->latest();
 
-        return view('admin.courses.index', compact('courses'));
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($builder) use ($search) {
+                $builder->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('trainer', function ($trainerQuery) use ($search) {
+                        $trainerQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('status') && in_array($request->input('status'), ['draft', 'published', 'unpublished'], true)) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $courses = $query->paginate(12)->withQueryString();
+        $courseStats = [
+            'total' => Course::count(),
+            'published' => Course::where('status', 'published')->count(),
+            'draft' => Course::where('status', 'draft')->count(),
+            'unpublished' => Course::where('status', 'unpublished')->count(),
+        ];
+
+        return view('admin.courses.index', compact('courses', 'courseStats'));
     }
 
     /**

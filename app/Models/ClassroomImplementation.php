@@ -15,6 +15,9 @@ class ClassroomImplementation extends Model
         'workshop_id',
         'classroom_package_id',
         'implementation_date',
+        'total_score',
+        'total_questions',
+        'passing_percentage',
         'status',
         'students_participated',
         'students_completed_assessment',
@@ -40,6 +43,9 @@ class ClassroomImplementation extends Model
     {
         return [
             'implementation_date' => 'date',
+            'total_score' => 'decimal:2',
+            'total_questions' => 'integer',
+            'passing_percentage' => 'decimal:2',
             'students_participated' => 'integer',
             'students_completed_assessment' => 'integer',
             'students_passed' => 'integer',

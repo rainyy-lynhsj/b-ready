@@ -44,14 +44,6 @@
     <!-- Content Area -->
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6" x-data="{ tab: '{{ $pendingCertificates->isNotEmpty() ? 'pending' : 'approved' }}' }">
 
-        @if (session('info'))
-            <div class="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 text-sm text-blue-900 flex items-center gap-3 shadow-xs">
-                <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span class="font-medium">{{ session('info') }}</span>
-            </div>
-        @endif
 
         <!-- Summary Metrics -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">

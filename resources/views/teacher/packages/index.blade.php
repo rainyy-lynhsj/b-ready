@@ -21,7 +21,7 @@
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
                 <h3 class="text-base font-bold text-slate-900">No classroom packages unlocked yet</h3>
                 <p class="mt-1 text-xs text-slate-500 max-w-md mx-auto">
-                    Enroll in a DRR workshop, complete all modules, and earn your badge &amp; approved certificate. Your unlocked workshop teaching kits will appear here so you can start classroom implementation.
+                    Register for a DRR workshop, complete all modules, and earn your badge &amp; approved certificate. Your unlocked workshop teaching kits will appear here so you can start classroom implementation.
                 </p>
                 <a href="{{ route('teacher.workshops.index') }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-xs transition">
                     Find Workshops

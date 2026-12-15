@@ -16,20 +16,15 @@ class TestBrevoMailCommand extends Command
         $recipientEmail = $this->argument('email') ?? config('mail.from.address', 'mvillarosa709@gmail.com');
         $this->info("Initiating Brevo test email to: {$recipientEmail}...");
 
-        $existingUser = User::where('email', $recipientEmail)->first();
-        $tempUser = $existingUser ?? new User([
+        // Keep this diagnostic command read-only: never overwrite a real
+        // account's password just to send a test invitation.
+        $tempUser = new User([
             'name' => 'Teacher',
             'email' => $recipientEmail,
             'role' => 'teacher',
         ]);
 
         $password = 'teacherbready123!';
-        if ($existingUser) {
-            $existingUser->password = \Illuminate\Support\Facades\Hash::make($password);
-            $existingUser->must_change_password = true;
-            $existingUser->save();
-        }
-
         $result = $brevoService->sendInvitation($tempUser, $password, url('/login'));
 
         if ($result['success']) {

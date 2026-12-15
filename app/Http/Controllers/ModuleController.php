@@ -175,10 +175,12 @@ class ModuleController extends Controller
             return redirect()->route('trainer.workshops.show', $workshop);
         }
 
-        return redirect()->route('trainer.courses.show', array_filter([
+        $courseUrl = route('trainer.courses.show', array_filter([
             'id' => $course->id,
             'workshop_id' => $workshop?->id,
         ], fn ($value) => $value !== null));
+
+        return redirect()->to($courseUrl);
     }
 
     private function shiftModuleSequence(Course $course, int $sequence, ?int $excludingModuleId = null): void

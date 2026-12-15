@@ -5,16 +5,8 @@
         <p class="mt-1.5 text-sm leading-6 text-slate-500">Submit your details for administrator review.</p>
     </div>
 
-    @if (session('request_submitted'))
-        @php $req = session('request_submitted'); @endphp
-        <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-            <p class="text-sm font-bold">Request submitted</p>
-            <p class="mt-1 text-xs leading-5">Your request for <strong>{{ $req['email'] }}</strong> has been recorded.</p>
-            <a href="{{ $req['gmail_url'] }}" target="_blank" class="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700">Send email to administrator</a>
-        </div>
-    @endif
 
-    <form method="POST" action="{{ route('account.request.store') }}" class="space-y-4">
+    <form method="POST" action="{{ route('account.request.store') }}" class="space-y-4" x-data="{ role: @js(old('role', 'teacher')) }">
         @csrf
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -48,16 +40,16 @@
 
         <div>
             <x-input-label for="role" :value="__('Account type')" />
-            <select id="role" name="role" class="mt-1.5 block w-full rounded-xl text-sm border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+            <select id="role" name="role" x-model="role" class="mt-1.5 block w-full rounded-xl text-sm border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
                 <option value="teacher" @selected(old('role', 'teacher') === 'teacher')>Teacher</option>
                 <option value="trainer" @selected(old('role') === 'trainer')>Trainer</option>
             </select>
             <x-input-error :messages="$errors->get('role')" class="mt-1" />
         </div>
 
-        <div>
-            <x-input-label for="id_number" :value="__('School / Teacher number (Optional)')" />
-            <x-text-input id="id_number" class="mt-1.5 block w-full text-sm" type="text" name="id_number" :value="old('id_number')" placeholder="School name or teacher number" />
+        <div x-show="role === 'teacher'" x-cloak>
+            <x-input-label for="id_number" :value="__('School / Teacher number')" />
+            <x-text-input id="id_number" class="mt-1.5 block w-full text-sm" type="text" name="id_number" :value="old('id_number')" x-bind:required="role === 'teacher'" placeholder="School name or teacher number" />
             <x-input-error :messages="$errors->get('id_number')" class="mt-1" />
         </div>
 

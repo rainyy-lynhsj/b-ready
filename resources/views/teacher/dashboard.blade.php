@@ -18,14 +18,14 @@
     <!-- Quick Stats Grid -->
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <!-- Enrolled Workshops -->
+            <!-- Registered Workshops -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-200 transition">
                 <div>
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Enrolled Workshops</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Registered Workshops</span>
                 </div>
                 <div class="mt-4 flex items-baseline gap-2">
                     <span class="text-3xl font-extrabold text-slate-900">{{ $totalEnrolled ?? 0 }}</span>
-                    <span class="text-xs text-emerald-600 font-semibold">Registered courses</span>
+                    <span class="text-xs text-emerald-600 font-semibold">Registered workshops</span>
                 </div>
             </div>
 
@@ -86,17 +86,17 @@
                     </a>
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 gap-5">
                     @foreach ($activeWorkshops as $item)
                         <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between hover:border-emerald-200 transition-all">
                             <div>
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <span class="inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-md px-2.5 py-0.5">
-                                            {{ $item->workshop->title }}
+                                            Workshop
                                         </span>
                                         <h3 class="mt-2.5 text-base font-bold text-slate-900 line-clamp-1">
-                                            {{ $item->workshop->course->title ?? $item->workshop->title }}
+                                            {{ $item->workshop->title }}
                                         </h3>
                                     </div>
                                     @if ($item->has_certificate)
@@ -117,7 +117,7 @@
                                 <!-- Visual Progress Bar -->
                                 <div class="mt-4">
                                     <div class="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
-                                        <span>Course Progress</span>
+                                        <span>Workshop Progress</span>
                                         <span class="font-bold text-slate-800">{{ $item->progress_percentage }}% ({{ $item->completed_modules }}/{{ $item->total_modules }} modules)</span>
                                     </div>
                                     <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -133,9 +133,9 @@
                                 </div>
 
                                 @if ($item->next_module)
-                                    <a href="{{ route('teacher.learning.module', [$item->workshop, $item->next_module]) }}"
+                                    <a href="{{ route('teacher.workshops.show', $item->workshop) }}"
                                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl transition-colors shadow-xs">
-                                        Continue Module {{ $item->next_module_sequence }}
+                                        Open Workshop
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                         </svg>
@@ -174,10 +174,10 @@
                         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-emerald-200 transition">
                             <div>
                                 <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-md inline-block">
-                                    {{ $av->title }}
+                                    Workshop
                                 </span>
-                                <h3 class="mt-2.5 text-sm font-bold text-slate-900 line-clamp-1">{{ $av->course->title ?? $av->title }}</h3>
-                                <p class="mt-1 text-xs text-slate-500 line-clamp-2">{{ $av->course->description ?? $av->description }}</p>
+                                <h3 class="mt-2.5 text-sm font-bold text-slate-900 line-clamp-1">{{ $av->title }}</h3>
+                                <p class="mt-1 text-xs text-slate-500 line-clamp-2">{{ $av->description ?? 'Disaster preparedness training for teachers.' }}</p>
                             </div>
                             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                                 <span class="text-[11px] text-slate-500">
@@ -186,7 +186,7 @@
                                 <form method="POST" action="{{ route('teacher.workshops.register', $av) }}">
                                     @csrf
                                     <button type="submit" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors">
-                                        Enroll Now
+                                        Register
                                     </button>
                                 </form>
                             </div>

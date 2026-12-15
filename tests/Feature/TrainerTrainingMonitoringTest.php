@@ -12,6 +12,39 @@ beforeEach(function () {
     $this->seed();
 });
 
+test('trainers can reset exhausted failed module quiz attempts', function () {
+    $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
+    $teacher = User::where('email', 'teacher@example.com')->firstOrFail();
+    $workshop = Workshop::where('trainer_id', $trainer->id)->firstOrFail();
+    $module = $workshop->ordered_modules->firstOrFail();
+    $assessment = $module->quiz()->firstOrFail();
+
+    WorkshopTeacher::firstOrCreate(
+        ['workshop_id' => $workshop->id, 'teacher_id' => $teacher->id],
+        ['status' => 'registered', 'joined_at' => now()]
+    );
+
+    AssessmentAttempt::create([
+        'assessment_id' => $assessment->id,
+        'workshop_id' => $workshop->id,
+        'teacher_id' => $teacher->id,
+        'attempt_number' => 1,
+        'score' => 0,
+        'percentage' => 0,
+        'result' => 'failed',
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($trainer)
+        ->post(route('trainer.workshops.modules.reset-quiz', [$workshop, $module, $teacher]))
+        ->assertRedirect();
+
+    expect(AssessmentAttempt::where('assessment_id', $assessment->id)
+        ->where('workshop_id', $workshop->id)
+        ->where('teacher_id', $teacher->id)
+        ->exists())->toBeFalse();
+});
+
 test('trainers can configure and publish a workshop final assessment', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $workshop = Workshop::where('trainer_id', $trainer->id)->firstOrFail();

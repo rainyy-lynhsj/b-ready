@@ -106,7 +106,7 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-0.5">
-                                            {{ $item->workshop->course->title ?? 'DRR Foundation' }}
+                                            Workshop
                                         </span>
                                         <h4 class="mt-2 text-base font-extrabold text-slate-900">{{ $item->workshop->title }}</h4>
                                     </div>
@@ -153,7 +153,7 @@
                                 @else
                                     <a href="{{ route('teacher.workshops.show', $item->workshop) }}"
                                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors">
-                                        Review Course &bull; 100%
+                                        Review Workshop &bull; 100%
                                     </a>
                                 @endif
                             </div>

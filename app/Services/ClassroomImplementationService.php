@@ -27,7 +27,10 @@ class ClassroomImplementationService
      *     teacher_reflection?: ?string,
      *     remarks?: ?string,
      *     supporting_record?: ?UploadedFile,
-     *     students: array<int, array{student_identifier: string, score: numeric, total_questions?: numeric, max_score?: numeric}>
+     *     total_score: numeric,
+     *     total_questions: int,
+     *     passing_percentage: numeric,
+     *     students: array<int, array{student_identifier: string, score: numeric}>
      * } $data
      * @return ClassroomImplementation
      */
@@ -59,6 +62,9 @@ class ClassroomImplementationService
             }
 
             $studentsParticipated = count($studentsData);
+            $totalScore = (float) $data['total_score'];
+            $totalQuestions = (int) $data['total_questions'];
+            $passingPercentage = (float) $data['passing_percentage'];
             $studentsCompleted = 0;
             $studentsPassed = 0;
             $studentsFailed = 0;
@@ -68,12 +74,9 @@ class ClassroomImplementationService
             foreach ($studentsData as $student) {
                 $identifier = trim($student['student_identifier']);
                 $score = (float)$student['score'];
-                $totalQuestions = isset($student['total_questions']) && (float)$student['total_questions'] > 0
-                    ? (float)$student['total_questions']
-                    : (isset($student['max_score']) && (float)$student['max_score'] > 0 ? (float)$student['max_score'] : 100.0);
 
-                $percentage = round(($score / $totalQuestions) * 100, 2);
-                $isPassed = $percentage >= 70.0; // standard 70% passing threshold
+                $percentage = round(($score / $totalScore) * 100, 2);
+                $isPassed = $percentage >= $passingPercentage;
                 $status = $isPassed ? 'Passed' : 'Failed';
                 $result = strtolower($status);
 
@@ -87,7 +90,8 @@ class ClassroomImplementationService
                 $processedResults[] = [
                     'student_identifier' => $identifier,
                     'score' => $score,
-                    'total_questions' => (int)$totalQuestions,
+                    'max_score' => $totalScore,
+                    'total_questions' => $totalQuestions,
                     'percentage' => $percentage,
                     'status' => $status,
                     'result' => $result,
@@ -106,6 +110,9 @@ class ClassroomImplementationService
                 'workshop_id' => $workshop->id,
                 'classroom_package_id' => $package->id,
                 'implementation_date' => $data['implementation_date'],
+                'total_score' => $totalScore,
+                'total_questions' => $totalQuestions,
+                'passing_percentage' => $passingPercentage,
                 'status' => 'completed',
                 'students_participated' => $studentsParticipated,
                 'students_completed_assessment' => $studentsCompleted,
@@ -122,6 +129,7 @@ class ClassroomImplementationService
                     'classroom_implementation_id' => $implementation->id,
                     'student_identifier' => $studentResult['student_identifier'],
                     'score' => $studentResult['score'],
+                    'max_score' => $studentResult['max_score'],
                     'total_questions' => $studentResult['total_questions'],
                     'percentage' => $studentResult['percentage'],
                     'status' => $studentResult['status'],

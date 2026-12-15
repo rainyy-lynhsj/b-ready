@@ -1,17 +1,16 @@
 <x-guest-layout>
-    <div class="mb-6 text-center">
-        <span class="inline-flex rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-emerald-800">
+    <div class="mb-7 text-center">
+        <span class="inline-flex rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800">
             B-READY Account
         </span>
-        <h1 class="mt-3 text-xl font-bold tracking-tight text-slate-900">
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-950">
             Welcome back
             <span class="sr-only">Log in</span>
         </h1>
-        <p class="mt-1.5 text-xs leading-5 text-slate-500">Sign in to continue to your workspace.</p>
+        <p class="mt-2 text-sm leading-6 text-slate-500">Sign in to continue to your workspace.</p>
     </div>
 
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}" id="login-form" class="space-y-4">
         @csrf

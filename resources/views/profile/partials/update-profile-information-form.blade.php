@@ -62,11 +62,6 @@
                         </button>
                     </p>
 
-                    @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-emerald-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
-                    @endif
                 </div>
             @endif
         </div>
@@ -74,15 +69,6 @@
         <div class="flex items-center gap-4 pt-2">
             <x-primary-button class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 focus:ring-emerald-500 px-5 py-2.5 rounded-xl text-sm font-bold shadow-xs cursor-pointer">{{ __('Save Changes') }}</x-primary-button>
 
-            @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200"
-                >{{ __('Profile updated successfully.') }}</p>
-            @endif
         </div>
     </form>
 </section>

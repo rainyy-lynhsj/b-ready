@@ -70,25 +70,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 <div class="lg:col-span-2 space-y-6">
 
-            @if ($errors->any())
-                <div class="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
-                    <p class="font-bold text-sm">Please fix the following:</p>
-                    <ul class="mt-2 list-inside list-disc text-xs text-red-700 space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
-            @if (session('success'))
-                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900 text-sm font-medium shadow-sm flex items-center gap-3">
-                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
 
             <section class="space-y-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6 shadow-sm">
                 <div>
@@ -267,7 +249,7 @@
                         @endforeach
                     </div>
 
-                    <div class="flex items-center justify-end border-t border-slate-100 pt-5">
+                    <div class="flex items-center justify-start border-t border-slate-100 pt-5">
                         <button type="button" id="add-question" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
                             + Add question
                         </button>

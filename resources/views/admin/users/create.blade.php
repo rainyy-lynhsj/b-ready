@@ -10,18 +10,6 @@
         <form method="POST" action="{{ route('admin.users.store') }}" class="min-w-0 space-y-5">
                 @csrf
 
-                @if ($errors->any())
-                    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-                        <p class="font-bold">Review the following fields</p>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            @foreach ($errors->getMessages() as $field => $messages)
-                                @foreach ($messages as $message)
-                                    <li><a href="#{{ $field }}" class="underline">{{ $message }}</a></li>
-                                @endforeach
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
 
                 <section id="identity" aria-labelledby="identity-heading" class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <h2 id="identity-heading" class="mb-5 text-lg font-bold text-slate-950">Account details</h2>

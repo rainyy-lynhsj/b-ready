@@ -73,7 +73,7 @@ test('trainer uploads are available to admin and to a teacher enrolled in the pu
     $this->get(route('teacher.courses.show', $course))->assertNotFound();
     $this->get(route('teacher.courses.materials.show', [$course, $materials['pdf']]))->assertNotFound();
     $this->get(route('teacher.workshops.my'))
-        ->assertOk()->assertSee('No new workshops are open for enrollment right now.')->assertDontSee($workshop->title);
+        ->assertOk()->assertSee('No new workshops are open for registration right now.')->assertDontSee($workshop->title);
     $this->get(route('teacher.learning.material.preview', [$workshop, $module, $materials['video']]))
         ->assertForbidden();
     $this->get(route('admin.courses.materials.show', [$course, $materials['video']]))->assertForbidden();
@@ -99,8 +99,13 @@ test('trainer uploads are available to admin and to a teacher enrolled in the pu
     $this->actingAs($teacher)->get(route('teacher.workshops.index'))
         ->assertOk()->assertSee($workshop->title);
     $this->post(route('teacher.workshops.join', $workshop))->assertRedirect();
+    $this->assertDatabaseHas('workshop_teachers', [
+        'workshop_id' => $workshop->id,
+        'teacher_id' => $teacher->id,
+        'status' => 'registered',
+    ]);
     $this->get(route('teacher.workshops.my'))
-        ->assertOk()->assertSee($workshop->title)->assertSee('Start Module 1')->assertDontSee('Open for enrollment');
+        ->assertOk()->assertSee($workshop->title)->assertSee('Open Workshop')->assertDontSee('Open for enrollment');
     $this->get(route('teacher.learning.module', [$workshop, $module]))
         ->assertOk()->assertSee('Trainer demonstration')->assertSee('Trainer checklist')->assertSee('Trainer slide deck')
         ->assertSee('PowerPoint slide viewer');

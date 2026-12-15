@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -36,7 +37,8 @@ class UserInvitationMail extends Mailable
         };
 
         return new Envelope(
-            subject: "Your B-READY Platform Account ({$roleName}) — Login Credentials",
+            from: new Address(config('mail.from.address'), config('mail.from.name')),
+            subject: "Your B-READY account ({$roleName}) is ready",
         );
     }
 

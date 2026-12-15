@@ -18,3 +18,28 @@ test('new user registration creates pending account request', function () {
     $response->assertSessionHas('request_submitted');
     $this->assertGuest();
 });
+
+test('trainer account request does not require a school or teacher number', function () {
+    $response = $this->post('/register', [
+        'last_name' => 'Montano',
+        'first_name' => 'Adriane',
+        'middle_name' => 'O',
+        'email' => 'trainer-request@example.com',
+        'role' => 'trainer',
+    ]);
+
+    $response->assertSessionHas('request_submitted');
+    $this->assertGuest();
+});
+
+test('teacher account request requires a school or teacher number', function () {
+    $response = $this->from('/register')->post('/register', [
+        'last_name' => 'Montano',
+        'first_name' => 'Adriane',
+        'email' => 'teacher-request@example.com',
+        'role' => 'teacher',
+    ]);
+
+    $response->assertRedirect('/register');
+    $response->assertSessionHasErrors('id_number');
+});

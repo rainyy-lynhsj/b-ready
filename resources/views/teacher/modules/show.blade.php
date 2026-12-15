@@ -19,7 +19,7 @@
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    {{ $workshop->isSelfPaced() ? 'Back to Course' : 'Back to Workshop' }}
+                    Back to Workshop
                 </a>
             </div>
         </div>
@@ -40,7 +40,7 @@
                     @elseif (! $quizResult['passed'] && $quizResult['attempts_left'] > 0)
                         You have {{ $quizResult['attempts_left'] }} retake(s) remaining.
                     @elseif (! $quizResult['passed'])
-                        No attempts remain. Contact your trainer for support.
+                        No attempts remain. Contact your trainer to review or reset this quiz.
                     @endif
                 </p>
             </div>
@@ -482,7 +482,7 @@
                             <p class="text-sm text-slate-600">The trainer needs to publish this quiz before it can be taken.</p>
                         @elseif (! $canAttemptQuiz)
                             <p class="text-sm text-rose-700">
-                                {{ $quizAttemptsLeft > 0 ? 'Complete the previous required modules before taking this quiz.' : 'No attempts remain. Contact your trainer for support.' }}
+                                {{ $quizAttemptsLeft > 0 ? 'Complete the previous required modules before taking this quiz.' : 'No attempts remain. Contact your trainer to review or reset this quiz.' }}
                             </p>
                         @elseif ($checkpointQuestions->isNotEmpty() && $checkpointScore === null)
                             <a class="text-sm font-semibold text-teal-800 underline" href="#module-checkpoint">Complete the mid-module quiz first</a>

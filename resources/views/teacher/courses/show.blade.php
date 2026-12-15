@@ -2,7 +2,7 @@
     <x-slot name="title">{{ $course->title }}</x-slot>
 
     <header class="border-b border-slate-200 bg-white px-4 py-7 sm:px-6 lg:px-8">
-        <a href="{{ route('teacher.workshops.index') }}#published-courses" class="mb-3 inline-flex text-sm font-semibold text-teal-800 hover:underline">&larr; Back to Published Courses</a>
+        <a href="{{ route('teacher.workshops.index') }}" class="mb-3 inline-flex text-sm font-semibold text-teal-800 hover:underline">&larr; Back to Discover Workshops</a>
         <h1 class="break-words text-3xl font-extrabold tracking-tight text-slate-950">{{ $course->title }}</h1>
         @if ($course->trainer)
             <p class="mt-1 text-sm text-slate-600">{{ $course->trainer->name }}</p>

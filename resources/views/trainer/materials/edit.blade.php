@@ -59,16 +59,6 @@
                 <!-- Main Form (2 cols) -->
                 <div class="lg:col-span-2 space-y-6">
 
-                    @if ($errors->any())
-                        <div class="rounded-2xl bg-red-50 border border-red-200 p-4 shadow-xs">
-                            <h3 class="text-sm font-bold text-red-900 mb-1">Please fix the following errors:</h3>
-                            <ul class="list-disc list-inside text-xs text-red-700 space-y-1">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
 
                     <form method="POST" action="{{ route('trainer.materials.update', [$course->id, $module->id, $material->id]) }}" enctype="multipart/form-data" class="space-y-6" x-data="{ fileName: '', materialType: @js(old('type', $material->type)) }">
                         @csrf

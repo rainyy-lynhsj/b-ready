@@ -13,6 +13,7 @@ class StudentResult extends Model
         'classroom_implementation_id',
         'student_identifier',
         'score',
+        'max_score',
         'total_questions',
         'percentage',
         'status',
@@ -23,15 +24,22 @@ class StudentResult extends Model
     {
         static::saving(function ($model) {
             if (empty($model->total_questions) || (int)$model->total_questions <= 0) {
-                $model->total_questions = 100;
+                $model->total_questions = $model->classroomImplementation?->total_questions ?? 100;
             }
 
-            if (empty($model->percentage) && (float)$model->total_questions > 0) {
-                $model->percentage = round(((float)$model->score / (float)$model->total_questions) * 100, 2);
+            $implementation = $model->classroomImplementation;
+            if (empty($model->max_score) || (float) $model->max_score <= 0) {
+                $model->max_score = $implementation?->total_score ?? $model->total_questions;
+            }
+
+            $totalScore = (float) ($model->max_score ?: $model->total_questions);
+            if (empty($model->percentage) && $totalScore > 0) {
+                $model->percentage = round(((float)$model->score / $totalScore) * 100, 2);
             }
 
             if (empty($model->status)) {
-                $model->status = ((float)$model->percentage >= 70.0) ? 'Passed' : 'Failed';
+                $passingPercentage = (float) ($implementation?->passing_percentage ?? 70);
+                $model->status = ((float)$model->percentage >= $passingPercentage) ? 'Passed' : 'Failed';
             }
 
             if (empty($model->result)) {
@@ -44,6 +52,7 @@ class StudentResult extends Model
     {
         return [
             'score' => 'decimal:2',
+            'max_score' => 'decimal:2',
             'total_questions' => 'integer',
             'percentage' => 'decimal:2',
         ];

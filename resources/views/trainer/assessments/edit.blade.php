@@ -23,11 +23,6 @@
     @include('trainer.workshops._navigation', ['workshop' => $workshop, 'activeTab' => 'assessment'])
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6">
-        @if ($errors->any())
-            <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-                {{ $errors->first() }}
-            </div>
-        @endif
 
         @php
             $questionData = old('questions');
@@ -186,7 +181,7 @@
                     </fieldset>
                 </template>
 
-                <div class="flex justify-end border-t border-slate-100 pt-5">
+                <div class="flex justify-start border-t border-slate-100 pt-5">
                     <button type="button" id="add-assessment-question" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
                         + Add question
                     </button>

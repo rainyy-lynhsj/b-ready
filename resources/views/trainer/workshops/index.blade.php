@@ -18,16 +18,7 @@
     </div>
 
     <div class="mt-6 w-full space-y-6 px-4 sm:px-6 lg:px-8">
-        @if (session('success'))
-            <div class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800" role="alert">
-                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                {{ session('success') }}
-            </div>
-        @endif
 
-        @if ($errors->has('workshop'))
-            <div class="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-medium text-rose-800" role="alert">{{ $errors->first('workshop') }}</div>
-        @endif
 
         @if ($workshops->isEmpty())
             <section class="bready-card border-dashed px-6 py-16 text-center">
