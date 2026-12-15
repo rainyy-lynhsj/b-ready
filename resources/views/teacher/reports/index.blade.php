@@ -18,30 +18,6 @@
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6" x-data="{ activeTab: 'all' }">
 
-        <!-- Aggregate Stats Row (Matches Trainer Side) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Workshops Joined</span>
-                <div class="mt-3 text-3xl font-extrabold text-slate-900">{{ $trainingProgress->count() }}</div>
-                <div class="mt-1 text-xs text-slate-400">Active &amp; completed cohorts</div>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Certificates</span>
-                <div class="mt-3 text-3xl font-extrabold text-amber-600">{{ $certifications->count() }}</div>
-                <div class="mt-1 text-xs text-slate-400">Accreditation credentials</div>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Students Reached</span>
-                <div class="mt-3 text-3xl font-extrabold text-slate-900">{{ number_format($totalStudentsReached) }}</div>
-                <div class="mt-1 text-xs text-emerald-600 font-semibold">Classroom deployments</div>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Class Average</span>
-                <div class="mt-3 text-3xl font-extrabold text-emerald-600">{{ $overallClassAverage }}%</div>
-                <div class="mt-1 text-xs text-slate-400">Student assessment score</div>
-            </div>
-        </div>
-
         <!-- Quick Navigation Tabs -->
         <div class="flex flex-wrap gap-6 border-b border-slate-200 text-sm font-semibold">
             <button type="button" @click="activeTab = 'all'"
@@ -68,6 +44,11 @@
                     :class="activeTab === 'implementation' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-700'"
                     class="pb-3.5 border-b-2 transition">
                 4. Classroom Implementations ({{ $totalImplementations }})
+            </button>
+            <button type="button" @click="activeTab = 'outcomes'"
+                    :class="activeTab === 'outcomes' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-700'"
+                    class="pb-3.5 border-b-2 transition">
+                5. Student Learning Outcome Summary
             </button>
         </div>
 
@@ -159,6 +140,78 @@
                             </div>
                         </div>
                     @endforeach
+                </div>
+            @endif
+        </section>
+
+        <!-- 5. STUDENT LEARNING OUTCOME SUMMARY -->
+        <section x-show="activeTab === 'all' || activeTab === 'outcomes'" class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="p-2 rounded-xl bg-sky-50 text-sky-700 font-extrabold text-xs">05</span>
+                    <div>
+                        <h3 class="text-lg font-black text-slate-900">Student Learning Outcome Summary</h3>
+                        <p class="text-xs text-slate-500">Summary measures calculated from the submitted individual student assessment records.</p>
+                    </div>
+                </div>
+                <button type="button" @click="activeTab = 'all'" x-show="activeTab === 'outcomes'" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+                    &larr; Back to All
+                </button>
+            </div>
+
+            @if ($implementations->isEmpty())
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500">
+                    No student learning outcome records are available until a classroom implementation is submitted.
+                </div>
+            @else
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Assessment Records</span>
+                        <div class="mt-2 text-3xl font-black text-slate-900">{{ number_format($totalStudentsReached) }}</div>
+                        <p class="mt-1 text-[11px] text-slate-500">Individual student rows submitted</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Students Passed</span>
+                        <div class="mt-2 text-3xl font-black text-emerald-600">{{ number_format($totalPassedStudents) }}</div>
+                        <p class="mt-1 text-[11px] text-slate-500">Met the recorded passing percentage</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Overall Class Average</span>
+                        <div class="mt-2 text-3xl font-black text-sky-600">{{ $overallClassAverage }}%</div>
+                        <p class="mt-1 text-[11px] text-slate-500">Calculated from individual percentages</p>
+                    </div>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <tr>
+                                    <th class="px-5 py-3">Workshop</th>
+                                    <th class="px-5 py-3">Implementation Date</th>
+                                    <th class="px-5 py-3 text-center">Assessment Records</th>
+                                    <th class="px-5 py-3 text-center">Passed</th>
+                                    <th class="px-5 py-3 text-center">Failed</th>
+                                    <th class="px-5 py-3 text-right">Class Average</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                @foreach ($implementations as $imp)
+                                    @php
+                                        $sessionAverage = round((float) $imp->studentResults->avg('percentage'), 1);
+                                    @endphp
+                                    <tr>
+                                        <td class="px-5 py-4 font-bold text-slate-900">{{ $imp->workshop->title }}</td>
+                                        <td class="px-5 py-4">{{ $imp->implementation_date->format('M d, Y') }}</td>
+                                        <td class="px-5 py-4 text-center font-semibold">{{ $imp->studentResults->count() }}</td>
+                                        <td class="px-5 py-4 text-center font-semibold text-emerald-700">{{ $imp->students_passed }}</td>
+                                        <td class="px-5 py-4 text-center font-semibold text-rose-700">{{ $imp->students_failed }}</td>
+                                        <td class="px-5 py-4 text-right font-black text-slate-900">{{ $sessionAverage }}%</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             @endif
         </section>

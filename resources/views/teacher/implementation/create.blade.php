@@ -56,12 +56,18 @@
                 @csrf
 
                 <!-- Section 1: Workshop & Session Context -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
-                    <div class="border-b border-slate-100 pb-3">
+                <details open class="group rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 sm:px-8">
+                        <div class="border-l-2 border-emerald-500 pl-3">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Section 1</span>
                         <h3 class="text-base font-bold text-slate-900">Implementation Details</h3>
                         <p class="text-xs text-slate-500">Select the accredited workshop and date you rolled out the lesson to students.</p>
-                    </div>
+                        </div>
+                        <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </summary>
+                    <div class="space-y-5 px-6 pb-6 sm:px-8 sm:pb-8">
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <!-- Workshop Selection -->
@@ -102,15 +108,22 @@
                             @enderror
                         </div>
                     </div>
-                </div>
+                    </div>
+                </details>
 
                 <!-- Section 2: Qualitative Remarks & Teacher Reflection -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
-                    <div class="border-b border-slate-100 pb-3">
+                <details class="group rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 sm:px-8">
+                        <div class="border-l-2 border-slate-300 pl-3">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Section 2</span>
                         <h3 class="text-base font-bold text-slate-900">Qualitative Reflection & Observations</h3>
                         <p class="text-xs text-slate-500">Record pedagogical insights, student engagement, and implementation hurdles.</p>
-                    </div>
+                        </div>
+                        <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </summary>
+                    <div class="space-y-5 px-6 pb-6 sm:px-8 sm:pb-8">
 
                     <div class="space-y-4">
                         <div>
@@ -153,27 +166,41 @@
                             @enderror
                         </div>
                     </div>
-                </div>
+                    </div>
+                </details>
 
                 <!-- Section 3: Dynamic Student Results Matrix -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <details open class="group rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 sm:px-8">
+                        <div class="border-l-2 border-emerald-500 pl-3">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Section 3</span>
                             <h3 class="text-base font-bold text-slate-900">Dynamic Student Assessment Matrix</h3>
-                            <p class="text-xs text-slate-500">Set the assessment totals and passing mark once. Enter only each student's score. Percentage = (score / total score) x 100.</p>
+                            <p class="text-xs text-slate-500">Add one row for each student. Enter each student's score; pass/fail, completed count, and class average are calculated from these records. Do not enter an overall average.</p>
                         </div>
-
+                        </div>
+                        <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </summary>
+                    <div class="space-y-5 px-6 pb-6 sm:px-8 sm:pb-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <!-- Live Metrics Display -->
-                        <div class="flex items-center gap-2">
-                            <span class="px-3 py-1 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">
-                                Students: <strong class="text-slate-900" x-text="students.length"></strong>
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            <span class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                                Students Participated: <strong class="text-slate-900" x-text="students.length"></strong>
                             </span>
-                            <span class="px-3 py-1 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-800 border border-emerald-200">
+                            <span class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                                Assessments Completed: <strong class="text-slate-900" x-text="computedCompletedCount()"></strong>
+                            </span>
+                            <span class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
                                 Passed: <strong class="text-emerald-950" x-text="computedPassedCount()"></strong>
                             </span>
-                            <span class="px-3 py-1 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-800 border border-emerald-200">
-                                Avg: <strong class="text-emerald-950" x-text="computedAverage()"></strong>
+                            <span class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800">
+                                Failed: <strong class="text-rose-950" x-text="computedFailedCount()"></strong>
+                            </span>
+                            <span class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800">
+                                Class Average: <strong class="text-sky-950" x-text="computedAverage()"></strong>
                             </span>
                         </div>
                     </div>
@@ -282,6 +309,7 @@
 
                     </div>
                 </div>
+                </details>
 
                 <!-- Submit Button -->
                 <div class="flex items-center justify-end gap-3 pt-2">
@@ -352,6 +380,12 @@
                         },
                         computedPassedCount() {
                             return this.students.filter(s => this.hasReadyStudentResult(s) && this.calculatePercentage(s) >= Number(this.passingPercentage)).length;
+                        },
+                        computedFailedCount() {
+                            return this.students.filter(s => this.hasReadyStudentResult(s) && this.calculatePercentage(s) < Number(this.passingPercentage)).length;
+                        },
+                        computedCompletedCount() {
+                            return this.students.filter(s => this.hasCompleteStudentResult(s)).length;
                         },
                         computedAverage() {
                             const scoredStudents = this.students.filter(s => this.hasReadyStudentResult(s));

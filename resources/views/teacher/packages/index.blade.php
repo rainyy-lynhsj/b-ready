@@ -28,7 +28,7 @@
                 </a>
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 gap-6">
                 @foreach ($packages as $pkg)
                     @php
                         $isCertified = in_array($pkg->workshop_id, $certifiedWorkshopIds ?? []);

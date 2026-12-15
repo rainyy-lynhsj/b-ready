@@ -378,6 +378,11 @@
                                     placeholder="Describe the student manuals, activity worksheets, or rubrics included in this package."
                                     class="block w-full rounded-xl border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500/20">{{ old('description', $pkg?->description) }}</textarea>
                             </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                                    Save Classroom Package
+                                </button>
+                            </div>
                         </form>
 
                         <div class="pt-5 border-t border-slate-100 space-y-4">
@@ -410,6 +415,7 @@
                             @endif
 
                             <form method="POST" action="{{ route('trainer.workshops.package.materials.store', $workshop) }}" enctype="multipart/form-data"
+                                  id="add-classroom-material"
                                   class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-4 space-y-3">
                                 @csrf
                                 <p class="text-xs font-bold text-slate-700">+ Add Classroom Material to Package</p>
@@ -442,6 +448,17 @@
                                     </button>
                                 </div>
                             </form>
+                            @if (session('success') === 'Classroom material added to package.')
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function () {
+                                        const form = document.getElementById('add-classroom-material');
+                                        if (form) {
+                                            form.reset();
+                                            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        }
+                                    });
+                                </script>
+                            @endif
                         </div>
                     </div>
                 </div>

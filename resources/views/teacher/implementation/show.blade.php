@@ -23,7 +23,7 @@
                     Back to All Implementations
                 </a>
             </div>
-        </div>
+        </details>
     </div>
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
@@ -103,11 +103,16 @@
         </div>
 
         <!-- Qualitative Reflection & Supporting Record -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-4">
-            <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
-                Teacher Reflection &amp; Field Notes
-            </h3>
-
+        <details open class="group rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 sm:px-8">
+                <h3 class="border-l-2 border-emerald-500 pl-3 text-base font-bold text-slate-900">
+                    Teacher Reflection &amp; Field Notes
+                </h3>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </summary>
+            <div class="space-y-4 px-6 pb-6 sm:px-8 sm:pb-8">
             <div class="space-y-3">
                 <div>
                     <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Teacher Reflection</h4>
@@ -138,21 +143,25 @@
                     </div>
                 @endif
             </div>
-        </div>
+            </div>
+        </details>
 
         <!-- Student Results Breakdown Table -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <details open class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Student Results Matrix</h3>
                     <p class="text-xs text-slate-500">Percentages use each student score out of {{ $implementation->total_score }} points. Assessment: {{ $implementation->total_questions }} questions; passing mark {{ $implementation->passing_percentage }}%.</p>
                 </div>
-                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                <span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
                     {{ $implementation->studentResults->count() }} Records
                 </span>
-            </div>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </summary>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto border-t border-slate-100">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200/80">
                         <tr>
@@ -183,6 +192,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </details>
     </div>
 </x-dynamic-component>

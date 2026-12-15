@@ -57,9 +57,6 @@
                     <p class="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
                         Once certified in a workshop, conduct a classroom session with your students and record their scores here.
                     </p>
-                    <a href="{{ route('teacher.implementations.create') }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-xs transition">
-                        Log First Implementation
-                    </a>
                 </div>
             @else
                 <div class="overflow-x-auto">
