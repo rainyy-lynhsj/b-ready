@@ -110,7 +110,11 @@ test('a teacher registers for a published course and earns one certificate after
     $this->post($lastSubmit, ['answers' => [$lastQuestion->id => 'safe']])
         ->assertRedirect($secondModuleUrl . '#module-quiz')->assertSessionHas('module_quiz_result.percentage', 100.0);
     $this->get($secondModuleUrl)->assertOk()->assertSee('100.00%')->assertSee('View certificate');
-    $this->get(route('teacher.assessments.certificate', $workshop))->assertOk()->assertSee('Certificate of Completion');
+    $this->get(route('teacher.assessments.certificate', $workshop))
+        ->assertOk()
+        ->assertSee('OF PARTICIPATION')
+        ->assertSee($teacher->name)
+        ->assertSee($workshop->title);
     $this->post($lastSubmit, ['answers' => [$lastQuestion->id => 'safe']])->assertForbidden();
     expect(Certification::count())->toBe(1);
     expect($workshop->workshopTeachers()->sole()->status)->toBe('completed');

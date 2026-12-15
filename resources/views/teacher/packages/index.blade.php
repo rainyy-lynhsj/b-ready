@@ -38,7 +38,7 @@
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-md px-2.5 py-0.5 truncate max-w-[60%]">
-                                    {{ optional($pkg->workshop)->title ?? 'Workshop Package' }}
+                                    {{ optional($pkg->workshop)->title ?? 'Classroom Package' }}
                                 </span>
                                 @if ($isCertified)
                                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 shrink-0">
@@ -56,7 +56,7 @@
                             </h3>
 
                             <p class="mt-2 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                {{ $pkg->description ?? 'Comprehensive workshop repository featuring student manual, activity worksheets, assessment rubrics, and answer keys.' }}
+                                {{ $pkg->description ?? 'Comprehensive classroom package featuring student manual, activity worksheets, assessment rubrics, and answer keys.' }}
                             </p>
 
                             @if ($isCertified && $cert)
@@ -90,7 +90,7 @@
                                 </a>
                                 <a href="{{ route('teacher.packages.show', $pkg) }}"
                                    class="block w-full text-center py-2 px-4 rounded-xl text-xs font-semibold transition-colors border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
-                                    Access Repository Materials
+                                    Access Classroom Package Materials
                                 </a>
                             @else
                                 <a href="{{ route('teacher.workshops.show', $pkg->workshop_id) }}"

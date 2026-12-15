@@ -288,7 +288,7 @@
                 </div>
                 @endif
 
-                <!-- Classroom Package (Teacher Workshop Package) -->
+                <!-- Classroom Package -->
                 @if ($activeSection === 'overview')
                     <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
                         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -337,7 +337,7 @@
                     <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <div class="flex items-center gap-2">
-                                <h2 class="text-base font-bold text-slate-900">Classroom Package (Teacher Workshop Package)</h2>
+                                <h2 class="text-base font-bold text-slate-900">Classroom Package</h2>
                                 @if ($pkg)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
                                         Configured
@@ -349,7 +349,7 @@
                                 @endif
                             </div>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Teaching toolkit and downloadable guides that certified teachers unlock in <strong>Workshop Packages</strong> after completing this workshop.
+                                Teaching toolkit and downloadable guides that certified teachers unlock in <strong>Classroom Package</strong> after completing this workshop.
                             </p>
                         </div>
                     </div>

@@ -154,7 +154,7 @@ class AssessmentController extends Controller
             // Last module passed -> redirect to Final Exam or Workshop Overview
             return redirect()
                 ->route('teacher.workshops.show', $workshop)
-                ->with('success', 'All sequential modules completed! You have unlocked the Final Examination. Pass the Final Exam below to unlock the Workshop Repository.');
+                ->with('success', 'All sequential modules completed! You have unlocked the Final Examination. Pass the Final Exam below to unlock the Classroom Package.');
         }
 
         if ($selfPaced) {
@@ -258,7 +258,7 @@ class AssessmentController extends Controller
 
     /**
      * Submit and evaluate the Workshop Final Examination.
-     * Passing the Final Exam issues an approved certification and unlocks the Workshop Repository.
+     * Passing the Final Exam issues an approved certification and unlocks the Classroom Package.
      */
     public function submitFinalExam(
         StoreAssessmentAttemptRequest $request,
@@ -285,7 +285,7 @@ class AssessmentController extends Controller
             ->with(
                 $result['passed'] ? 'success' : 'warning',
                 $result['passed']
-                    ? 'Congratulations! You passed the Final Examination. Your Certificate and Workshop Repository are now unlocked!'
+                    ? 'Congratulations! You passed the Final Examination. Your Certificate and Classroom Package are now unlocked!'
                     : 'You did not reach the passing score on the Final Examination. Please review your result and try again.'
             );
     }

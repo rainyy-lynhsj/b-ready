@@ -7,12 +7,12 @@
             <div>
                 <nav class="flex items-center gap-2 text-xs text-slate-500 mb-2">
                     <a href="{{ route('teacher.packages.index') }}" class="hover:text-emerald-600 transition font-medium">
-                        Workshop Packages
+                        Classroom Package
                     </a>
                     <span>/</span>
                     <span class="text-slate-800 font-semibold truncate max-w-xs">{{ $package->title }}</span>
                 </nav>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Workshop Repository</h1>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Classroom Package</h1>
                 <p class="text-xs text-slate-500 mt-1">Workshop: <strong class="text-slate-700">{{ $package->workshop->title }}</strong></p>
             </div>
             <div>
@@ -20,7 +20,7 @@
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    Back to Workshop Repository
+                    Back to Classroom Package
                 </a>
             </div>
         </div>
@@ -34,7 +34,7 @@
                 <div class="max-w-3xl">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-100 rounded-md px-2.5 py-1">
-                            Workshop Repository
+                            Classroom Package
                         </span>
                         @if ($isUnlocked)
                             <span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-full shadow-2xs">
@@ -55,7 +55,7 @@
                     </h2>
 
                     <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-                        {{ $package->description ?? 'Official workshop repository containing comprehensive lesson plans, student manuals, emergency drill sheets, and assessment answer keys.' }}
+                        {{ $package->description ?? 'Official classroom package containing comprehensive lesson plans, student manuals, emergency drill sheets, and assessment answer keys.' }}
                     </p>
 
                     <div class="mt-4 text-xs text-slate-500">
@@ -97,9 +97,9 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Workshop Repository Materials are Gated</h3>
+                        <h3 class="text-lg font-bold text-slate-900">Classroom Package Materials are Gated</h3>
                         <p class="text-xs sm:text-sm text-amber-800 mt-1 leading-relaxed">
-                            To ensure educational fidelity and disaster safety compliance, workshop repository materials and student manuals are unlocked only after you successfully complete all required modules and achieve a passing score on the final assessment.
+                            To ensure educational fidelity and disaster safety compliance, classroom package materials and student manuals are unlocked only after you successfully complete all required modules and achieve a passing score on the final assessment.
                         </p>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Included Repository Assets</h3>
+                    <h3 class="text-base font-bold text-slate-900">Included Classroom Package Assets</h3>
                     <p class="text-xs text-slate-500">Student manuals, facilitator outlines, emergency drills, and grading keys.</p>
                 </div>
                 <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
@@ -127,7 +127,7 @@
 
             @if ($package->materials->isEmpty())
                 <div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
-                    No repository materials currently registered.
+                    No classroom package materials currently registered.
                 </div>
             @else
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

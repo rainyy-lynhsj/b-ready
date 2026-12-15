@@ -37,7 +37,7 @@
                         {{ $assessment->title }}
                     </h2>
                     <p class="text-sm text-slate-600 leading-relaxed max-w-3xl">
-                        {{ $assessment->description ?? 'Complete this final examination to earn your DRR Teacher Certification and unlock the Workshop Repository teaching materials.' }}
+                        {{ $assessment->description ?? 'Complete this final examination to earn your DRR Teacher Certification and unlock the Classroom Package teaching materials.' }}
                     </p>
                 </div>
 
@@ -78,7 +78,7 @@
                             @if ($workshop->classroomPackage)
                                 <a href="{{ route('teacher.packages.show', $workshop->classroomPackage) }}"
                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
-                                    Open Workshop Repository &rarr;
+                                    Open Classroom Package &rarr;
                                 </a>
                             @endif
                         </div>
@@ -94,15 +94,15 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
                 </div>
-                <h3 class="text-xl font-extrabold text-slate-900">Final Examination Passed &amp; Repository Unlocked!</h3>
+                <h3 class="text-xl font-extrabold text-slate-900">Final Examination Passed &amp; Classroom Package Unlocked!</h3>
                 <p class="text-sm text-slate-600 max-w-lg mx-auto">
-                    You have successfully passed the Final Examination for <strong>{{ $workshop->title }}</strong>. Your Workshop Repository and Classroom Teaching Toolkit are now unlocked.
+                    You have successfully passed the Final Examination for <strong>{{ $workshop->title }}</strong>. Your Classroom Package and Classroom Teaching Toolkit are now unlocked.
                 </p>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
                     @if ($workshop->classroomPackage)
                         <a href="{{ route('teacher.packages.show', $workshop->classroomPackage) }}"
                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
-                            Open Workshop Repository &rarr;
+                            Open Classroom Package &rarr;
                         </a>
                     @endif
                     <a href="{{ route('teacher.assessments.certificate', $workshop) }}" target="_blank"
@@ -157,7 +157,7 @@
 
                 <div class="flex items-center justify-between pt-4 border-t border-slate-100">
                     <span class="text-xs text-slate-500">
-                        Passing this Final Examination immediately unlocks the Workshop Repository &amp; Official Certificate.
+                        Passing this Final Examination immediately unlocks the Classroom Package &amp; Official Certificate.
                     </span>
                     <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-sm transition cursor-pointer">
                         <span>{{ $latestAttempt ? 'Retake Final Exam' : 'Submit Final Exam' }}</span>

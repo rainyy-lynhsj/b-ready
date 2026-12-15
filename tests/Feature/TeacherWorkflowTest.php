@@ -369,7 +369,7 @@ test('classroom package is locked for uncertified teacher and accessible for cer
     // Certified teacher (already seeded with certification for workshop 2) should have access
     $okResponse = $this->actingAs($certifiedTeacher)->get(route('teacher.packages.show', ['package' => $package->id]));
     $okResponse->assertOk();
-    $okResponse->assertSee('Workshop Repository');
+    $okResponse->assertSee('Classroom Package');
 });
 
 test('classroom implementation service dynamically calculates student aggregates', function () {

@@ -68,7 +68,7 @@
                             <tr>
                                 <th class="px-6 py-3.5">Implementation Date</th>
                                 <th class="px-6 py-3.5">Associated Workshop</th>
-                                <th class="px-6 py-3.5">Workshop Repository</th>
+                                <th class="px-6 py-3.5">Classroom Package</th>
                                 <th class="px-6 py-3.5 text-center">Students Reached</th>
                                 <th class="px-6 py-3.5 text-center">Passed / Failed</th>
                                 <th class="px-6 py-3.5 text-center">Pass Rate</th>

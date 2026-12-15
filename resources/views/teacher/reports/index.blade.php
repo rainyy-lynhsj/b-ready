@@ -321,7 +321,7 @@
                                 @if ($cert->workshop->classroomPackage)
                                     <a href="{{ route('teacher.packages.show', $cert->workshop->classroomPackage) }}"
                                        class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-emerald-700 font-bold text-xs transition-colors shadow-2xs">
-                                        Repository
+                                        Classroom Package
                                     </a>
                                 @endif
                             </div>
@@ -379,7 +379,7 @@
 
             @if ($implementations->isEmpty())
                 <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
-                    No classroom implementations recorded yet. Once you obtain your DRR certification, roll out the workshop repository materials with your learners and log scores here!
+                    No classroom implementations recorded yet. Once you obtain your DRR certification, roll out the classroom package materials with your learners and log scores here!
                 </div>
             @else
                 <div class="space-y-4">

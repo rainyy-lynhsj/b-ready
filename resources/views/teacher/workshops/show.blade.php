@@ -26,17 +26,26 @@
     </div>
 
     <div class="w-full px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+        @php
+            $totalModules = $modulesWithAccess->count();
+            $completedModules = $modulesWithAccess->where('is_completed', true)->count();
+            $progressPercent = $totalModules > 0 ? round(($completedModules / $totalModules) * 100) : 0;
+        @endphp
 
         <!-- Top Workshop Header Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <span class="inline-block text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-1">
                             Workshop
                         </span>
                         <span class="inline-block text-xs font-semibold text-slate-500">
                             {{ $workshop->course->estimated_duration ?? '4' }} Hours Total
+                        </span>
+                        <span class="text-slate-300">&bull;</span>
+                        <span class="inline-block text-xs font-semibold text-slate-500">
+                            {{ $totalModules }} {{ Str::plural('Module', $totalModules) }}
                         </span>
                     </div>
 
@@ -44,105 +53,62 @@
                         {{ $workshop->title }}
                     </h2>
 
-                    <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                    <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-3xl">
                         {{ $workshop->description ?? 'Disaster Preparedness and Risk Reduction Training.' }}
                     </p>
-
-                    <!-- Trainer details -->
-                    <div class="mt-5 flex items-center gap-3">
-                        <div class="h-9 w-9 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">
-                            {{ substr($workshop->trainer->name ?? 'T', 0, 1) }}
-                        </div>
-                        <div class="text-xs">
-                            <span class="text-slate-400">Lead Trainer:</span>
-                            <span class="font-bold text-slate-800 ml-1">{{ $workshop->trainer->name ?? 'DRR Expert' }}</span>
-                            <span class="text-slate-400 ml-2">({{ $workshop->trainer->email ?? '' }})</span>
-                        </div>
-                    </div>
                 </div>
 
-                <!-- Right Action Block -->
-                <div class="lg:w-72 shrink-0 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Your Registration</span>
-                        @if ($isEnrolled)
-                            <div class="mt-2 flex items-center gap-2 text-emerald-700 font-bold text-sm">
-                                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                                Active Learner
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-1">
-                                Registered on {{ $enrollment->joined_at ? $enrollment->joined_at->format('M d, Y') : now()->format('M d, Y') }}
-                            </div>
-                        @else
-                            <div class="mt-2 text-sm font-semibold text-slate-700">
-                                Not registered yet
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-1">
-                                Registration Deadline: {{ $workshop->registration_deadline ? $workshop->registration_deadline->format('M d, Y') : 'Open' }}
-                            </div>
-                        @endif
+                <!-- Right Metadata & Progress -->
+                <div class="w-full lg:w-80 shrink-0 space-y-3">
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 flex items-center gap-3">
+                        <div class="h-10 w-10 shrink-0 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">
+                            {{ substr($workshop->trainer->name ?? 'T', 0, 1) }}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Lead Trainer</div>
+                            <div class="text-xs font-bold text-slate-800 truncate">{{ $workshop->trainer->name ?? 'DRR Expert' }}</div>
+                            @if (! empty($workshop->trainer->email))
+                                <div class="text-[11px] text-slate-500 truncate">{{ $workshop->trainer->email }}</div>
+                            @endif
+                        </div>
                     </div>
 
-                    <div class="mt-5">
-                        @if ($isEnrolled)
-                            @if ($allRequiredCompleted && $assessmentPublished && ! $certification)
-                                <a href="{{ route('teacher.assessments.final', $workshop) }}"
-                                   class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors flex items-center justify-center gap-1.5">
-                                    <span>Take Final Examination</span>
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                    </svg>
-                                </a>
-                            @elseif ($certification && $package)
-                                <a href="{{ route('teacher.packages.show', $package) }}"
-                                   class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors flex items-center justify-center gap-1.5">
-                                    <span>Open Workshop Repository</span>
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                    </svg>
-                                </a>
-                            @elseif ($allRequiredCompleted && ! $assessmentPublished)
-                                <span class="block text-center text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 py-2 rounded-xl">
-                                    Final Assessment is not published yet
-                                </span>
-                            @elseif ($firstUnlockedModule)
-                                <a href="{{ route('teacher.learning.module', [$workshop, $firstUnlockedModule]) }}"
-                                   class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors flex items-center justify-center gap-1.5">
-                                    <span>{{ (int) $firstUnlockedSequence === 1 ? 'Start Course (Module 1)' : 'Continue to Module ' . $firstUnlockedSequence }}</span>
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                    </svg>
-                                </a>
-                            @else
-                                <span class="block text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 py-2 rounded-xl">
-                                    Registered &bull; Access Active
-                                </span>
-                            @endif
-                        @else
-                            <form method="POST" action="{{ route('teacher.workshops.register', $workshop) }}">
-                                @csrf
-                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors flex items-center justify-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                    </svg>
-                                    Register for Workshop Now
-                                </button>
-                            </form>
-                        @endif
-                    </div>
+                    @if ($isEnrolled && $totalModules > 0)
+                        <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+                                <span>Module Progress</span>
+                                <span class="font-bold text-slate-900">{{ $completedModules }}/{{ $totalModules }} ({{ $progressPercent }}%)</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: {{ $progressPercent }}%"></div>
+                            </div>
+                        </div>
+                    @elseif (! $isEnrolled)
+                        <form method="POST" action="{{ route('teacher.workshops.register', $workshop) }}">
+                            @csrf
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-colors flex items-center justify-center gap-2">
+                                Register for Workshop Now &rarr;
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>
 
         <!-- 2 Column Layout: Modules List (Left) vs Assessment & Classroom Package Gating (Right) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <!-- Left 2 Cols: Sequential Learning Modules -->
             <div class="lg:col-span-2 space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Workshop Modules & Sequential Learning</h3>
+                        <h3 class="text-lg font-bold text-slate-900">Workshop Modules &amp; Sequential Learning</h3>
                         <p class="text-xs text-slate-500">Modules must be completed sequentially to unlock the final assessment.</p>
                     </div>
+                    @if ($totalModules > 0)
+                        <span class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">
+                            {{ $completedModules }} / {{ $totalModules }} Completed
+                        </span>
+                    @endif
                 </div>
 
                 @if (! $isEnrolled)
@@ -262,7 +228,7 @@
             </div>
 
             <!-- Right Col: Gating Blocks (Assessment & Classroom Packages) -->
-            <div class="space-y-6">
+            <div class="space-y-4">
                 <!-- 1. Final Examination Card -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                     <div class="flex items-center justify-between">
@@ -290,14 +256,13 @@
                         {{ $assessment->title ?? 'Workshop Final Examination' }}
                     </h4>
                     <p class="mt-1 text-xs text-slate-500 leading-relaxed">
-                        Complete all sequential modules and their quizzes to unlock the Final Examination. Pass the Final Examination ({{ $assessment->passing_score ?? 75 }}% required) to unlock the Workshop Repository.
+                        Complete all sequential modules and their quizzes to unlock the Final Examination. Pass the Final Examination ({{ $assessment->passing_score ?? 75 }}% required) to unlock the Classroom Package.
                     </p>
 
                     <div class="mt-4">
                         @if ($certification)
                             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
                                 <div class="font-bold">Final Exam Passed &bull; Certified!</div>
-                                <div class="text-[11px] text-emerald-700 mt-0.5">Certificate #{{ $certification->certificate_number }}</div>
                             </div>
                             <a href="{{ route('teacher.assessments.certificate', $workshop) }}" target="_blank"
                                class="mt-3 block w-full text-center py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-2xs transition-colors">
@@ -330,10 +295,10 @@
                     </div>
                 </div>
 
-                <!-- 2. Workshop Repository Card -->
+                <!-- 2. Classroom Package Card -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-sky-700 uppercase tracking-wider">Workshop Repository</span>
+                        <span class="text-xs font-bold text-sky-700 uppercase tracking-wider">Classroom Package</span>
                         @if ($isPackageUnlocked)
                             <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                                 Unlocked
@@ -345,7 +310,7 @@
                         @endif
                     </div>
 
-                    <h4 class="mt-2 text-base font-bold text-slate-900">Workshop Repository</h4>
+                    <h4 class="mt-2 text-base font-bold text-slate-900">Classroom Package</h4>
                     <p class="mt-1 text-xs text-slate-500 leading-relaxed">
                         Physical worksheets, teacher guides, student drills, and assessment rubrics for your classroom.
                     </p>
@@ -353,12 +318,12 @@
                     <div class="mt-4">
                         @if ($isPackageUnlocked)
                             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 mb-3">
-                                <strong>Repository Unlocked!</strong> You can now download workshop materials and submit implementation reports.
+                                <strong>Classroom Package Unlocked!</strong> You can now download classroom package materials and submit implementation reports.
                             </div>
                             @if ($package)
                                 <a href="{{ route('teacher.packages.show', $package) }}"
                                    class="block w-full text-center py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-colors">
-                                    Open Workshop Repository
+                                    Open Classroom Package
                                 </a>
                             @endif
                         @else

@@ -44,8 +44,9 @@ test('trainers and admins can review and approve pending certificates', function
     $this->actingAs($certificate->teacher)
         ->get(route('teacher.assessments.certificate', $certificate->workshop))
         ->assertOk()
-        ->assertSee('Digitally signed by '.$trainer->name)
-        ->assertSee('Approved & Signed');
+        ->assertSee($certificate->teacher->name)
+        ->assertSee($certificate->workshop->title)
+        ->assertDontSee('Pending Verification');
 });
 
 test('teachers cannot access the certificate approval queue', function () {

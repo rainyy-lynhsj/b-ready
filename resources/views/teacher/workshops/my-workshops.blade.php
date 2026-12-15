@@ -175,7 +175,7 @@
                                 @if ($item->workshop->classroomPackage)
                                     <a href="{{ route('teacher.packages.show', $item->workshop->classroomPackage) }}"
                                        class="flex-1 text-center py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition-colors shadow-xs">
-                                        Workshop Repository
+                                        Classroom Package
                                     </a>
                                 @endif
                             </div>

@@ -51,12 +51,12 @@ class EnsureTeacherCertified
             if (! $isCertified) {
                 if ($request->expectsJson()) {
                     return response()->json([
-                        'message' => 'Workshop repository is locked. You must pass the workshop final assessment to unlock materials.',
+                        'message' => 'Classroom package is locked. You must pass the workshop final assessment to unlock materials.',
                     ], 403);
                 }
 
                 return redirect()->route('teacher.workshops.show', $workshopId)
-                    ->with('warning', 'Workshop Repository is LOCKED. You must pass the Final Assessment and obtain official certification first.');
+                    ->with('warning', 'Classroom Package is LOCKED. You must pass the Final Assessment and obtain official certification first.');
             }
         }
 
