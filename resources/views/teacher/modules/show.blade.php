@@ -373,6 +373,8 @@
                                         <video controls preload="metadata" src="{{ $previewUrl }}" class="aspect-video w-full rounded-xl bg-slate-950"></video>
                                     @elseif ($material->presentationPreviewPath())
                                         @include('teacher.modules.slide-viewer')
+                                    @elseif ($material->file_path && $isPresentation && $extension === 'pptx')
+                                        @include('teacher.modules.pptx-viewer')
                                     @elseif ($material->file_path && $material->type === 'pdf')
                                         <iframe loading="lazy" src="{{ $previewUrl }}" title="{{ $material->title }}" class="h-96 w-full rounded-xl border border-slate-200 bg-white"></iframe>
                                     @elseif ($material->file_path && $material->type === 'image')

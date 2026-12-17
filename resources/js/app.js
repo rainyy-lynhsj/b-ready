@@ -1,9 +1,11 @@
 
 
 import Alpine from 'alpinejs';
+import pptxPreview from './pptx-preview';
 import slideViewer from './slide-viewer';
 
 window.Alpine = Alpine;
+Alpine.data('pptxPreview', pptxPreview);
 Alpine.data('slideViewer', slideViewer);
 
 Alpine.start();

@@ -20,5 +20,8 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@aiden0z/pptx-renderer": "^1.4.0"
     }
 }

@@ -368,7 +368,7 @@
                                                         <input id="material-file-{{ $module->id }}" name="file" type="file"
                                                                accept=".pdf,.ppt,.pptx,.mp4,.png,.jpg,.jpeg"
                                                                class="block w-full rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-emerald-800 hover:border-emerald-400">
-                                                        <p class="mt-1.5 text-xs text-slate-500">PDF, PPT/PPTX, MP4, PNG, or JPG. Maximum 50 MB.</p>
+                                                        <p class="mt-1.5 text-xs text-slate-500" x-text="materialType === 'video' ? 'MP4 video. Maximum 200 MB.' : 'PDF, PPT/PPTX, MP4, PNG, or JPG. Maximum 50 MB.'"></p>
                                                     </div>
 
                                                     <div class="flex justify-end gap-2 md:col-span-2">
@@ -427,7 +427,7 @@
                                                                 @endif
                                                             </dl>
 
-                                                                @if ($material->file_path && in_array($material->type, ['pdf', 'presentation'], true))
+                                                                @if ($material->file_path && ($material->type === 'pdf' || $material->presentationPreviewPath()))
                                                                     <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                                                                         <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
                                                                             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -457,10 +457,12 @@
                                                                     Open Link
                                                                 </a>
                                                             @elseif ($material->file_path)
-                                                                <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer"
-                                                                   class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
-                                                                    View File
-                                                                </a>
+                                                                @if ($material->type !== 'presentation' || $material->presentationPreviewPath())
+                                                                    <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer"
+                                                                       class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
+                                                                        View File
+                                                                    </a>
+                                                                @endif
                                                                 <a href="{{ route('trainer.materials.download', $materialRoute) }}"
                                                                    class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
                                                                     Download
@@ -566,7 +568,7 @@
                                                                     <input id="first-material-file-{{ $module->id }}" name="file" type="file"
                                                                            accept=".pdf,.ppt,.pptx,.mp4,.png,.jpg,.jpeg"
                                                                            class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2.5 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-800">
-                                                                    <p class="mt-2 text-xs text-slate-500">PDF, PPT/PPTX, MP4, PNG, or JPG · Maximum 50 MB</p>
+                                                                    <p class="mt-2 text-xs text-slate-500" x-text="materialType === 'video' ? 'MP4 video · Maximum 200 MB' : 'PDF, PPT/PPTX, MP4, PNG, or JPG · Maximum 50 MB'"></p>
                                                                 </div>
                                                             </div>
                                                         </div>

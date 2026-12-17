@@ -153,7 +153,7 @@
                                         Click to choose a file from your computer
                                     </p>
                                     <p class="text-sm font-bold text-emerald-700" x-show="fileName" x-text="'Selected: ' + fileName"></p>
-                                    <p class="text-xs text-slate-400 mt-1">PDF, PPTX, MP4, PNG, JPG &bull; Max 50 MB</p>
+                                    <p class="text-xs text-slate-400 mt-1" x-text="materialType === 'video' ? 'MP4 video · Max 200 MB' : 'PDF, PPTX, MP4, PNG, JPG · Max 50 MB'"></p>
                                     <input
                                         type="file"
                                         id="file"

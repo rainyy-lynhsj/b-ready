@@ -74,7 +74,9 @@
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if ($material->file_path)
-                                        <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer" class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">View</a>
+                                        @if ($material->type !== 'presentation' || $material->presentationPreviewPath())
+                                            <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer" class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">View</a>
+                                        @endif
                                         <a href="{{ route('trainer.materials.download', $materialRoute) }}" class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Download</a>
                                     @elseif ($material->external_url)
                                         <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Open link</a>

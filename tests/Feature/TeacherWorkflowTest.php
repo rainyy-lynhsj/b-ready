@@ -530,6 +530,12 @@ test('teacher can view and download published pptx presentation material in cour
     $response->assertOk();
     $response->assertSee('PowerPoint Slide Deck (.pptx)');
     $response->assertSee('Download PPTX');
+    $response->assertSee('pptxPreview', false);
+
+    $previewResponse = $this->actingAs($teacher)->get(route('teacher.learning.material.preview', [$workshop, $mod1, $material]));
+    $previewResponse->assertOk();
+    $previewResponse->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    $previewResponse->assertHeaderMissing('content-disposition');
 
     $downloadResponse = $this->actingAs($teacher)->get(route('teacher.learning.material.download', [$workshop, $mod1, $material]));
     $downloadResponse->assertOk();

@@ -355,7 +355,7 @@
                     </div>
 
                     <div class="p-6 space-y-6">
-                        <form method="POST" action="{{ route('trainer.workshops.package.save', $workshop) }}" class="space-y-4">
+                        <form id="classroom-package-form" method="POST" action="{{ route('trainer.workshops.package.save', $workshop) }}" class="space-y-4">
                             @csrf
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -377,11 +377,6 @@
                                 <textarea id="package_description" name="description" rows="2"
                                     placeholder="Describe the student manuals, activity worksheets, or rubrics included in this package."
                                     class="block w-full rounded-xl border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500/20">{{ old('description', $pkg?->description) }}</textarea>
-                            </div>
-                            <div class="flex justify-end">
-                                <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700">
-                                    Save Classroom Package
-                                </button>
                             </div>
                         </form>
 
@@ -448,6 +443,11 @@
                                     </button>
                                 </div>
                             </form>
+                            <div class="flex justify-end">
+                                <button type="submit" form="classroom-package-form" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                                    Save Classroom Package
+                                </button>
+                            </div>
                             @if (session('success') === 'Classroom material added to package.')
                                 <script>
                                     document.addEventListener('DOMContentLoaded', function () {

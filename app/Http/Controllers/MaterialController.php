@@ -57,6 +57,7 @@ class MaterialController extends Controller
         $module = Module::where('course_id', $course->id)
             ->findOrFail($moduleId);
         $workshop = $this->resolveWorkshopContext($request, $module);
+        $fileUploadLimit = $request->input('type') === 'video' ? '200 MB' : '50 MB';
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -68,6 +69,8 @@ class MaterialController extends Controller
             'external_url' => ['nullable', 'url'],
             'file' => $this->fileRules($request->input('type')),
             'preview_pdf' => ['exclude_unless:type,presentation', 'nullable', 'file', 'mimes:pdf', 'max:51200'],
+        ], [
+            'file.uploaded' => "The upload failed. Make sure the file is within the {$fileUploadLimit} limit and try again.",
         ]);
 
         if ($validated['type'] === 'external_resource') {
@@ -105,6 +108,7 @@ class MaterialController extends Controller
         $module = Module::where('course_id', $course->id)
             ->findOrFail($moduleId);
         $workshop = $this->resolveWorkshopContext($request, $module);
+        $fileUploadLimit = $request->input('type') === 'video' ? '200 MB' : '50 MB';
 
         $material = Material::where('module_id', $module->id)
             ->findOrFail($materialId);
@@ -141,6 +145,8 @@ class MaterialController extends Controller
             'external_url' => ['nullable', 'url'],
             'file' => $this->fileRules($request->input('type')),
             'preview_pdf' => ['exclude_unless:type,presentation', 'nullable', 'file', 'mimes:pdf', 'max:51200'],
+        ], [
+            'file.uploaded' => "The upload failed. Make sure the file is within the {$fileUploadLimit} limit and try again.",
         ]);
 
         if ($validated['type'] === 'external_resource' && empty($validated['external_url'])) {
@@ -193,9 +199,15 @@ class MaterialController extends Controller
     public function viewFile(Request $request, $courseId, $moduleId, $materialId)
     {
         $material = $this->findTrainerMaterial($request, $courseId, $moduleId, $materialId);
-        if ($preview = $material->presentationPreviewPath()) {
+        if ($material->type === 'presentation') {
+            $preview = $material->presentationPreviewPath();
+            abort_unless($preview, 404);
+
             return response()->file(Storage::disk('local')->path($preview), ['Content-Type' => 'application/pdf']);
         }
+
+        abort_unless(in_array($material->type, ['pdf', 'video', 'image'], true), 404);
+
         $disk = $material->storageDisk();
         abort_unless($disk, 404);
 
@@ -216,7 +228,7 @@ class MaterialController extends Controller
         return match ($type) {
             'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
             'presentation' => ['nullable', 'file', 'mimes:ppt,pptx', 'max:51200'],
-            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/mpeg,video/quicktime', 'max:51200'],
+            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/mpeg,video/quicktime', 'max:204800'],
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:51200'],
             'external_resource' => ['nullable'],
             default => ['nullable', 'file', 'max:51200'],

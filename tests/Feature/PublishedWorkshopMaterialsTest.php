@@ -2,10 +2,44 @@
 
 use App\Models\ClassroomImplementation;
 use App\Models\Course;
+use App\Models\Material;
 use App\Models\User;
 use App\Models\Workshop;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+
+test('trainers can upload video materials larger than 50 MB', function () {
+    Storage::fake('local');
+    $trainer = User::factory()->create(['role' => 'trainer']);
+
+    $this->actingAs($trainer)->post(route('trainer.courses.store'), [
+        'title' => 'Large Video Course',
+        'description' => 'A course with a large video.',
+        'learning_objectives' => 'Review the video.',
+        'target_participants' => 'Teachers',
+        'estimated_duration' => 30,
+    ])->assertRedirect();
+
+    $course = Course::where('title', 'Large Video Course')->sole();
+    $this->post(route('trainer.modules.store', $course), [
+        'title' => 'Video Module',
+        'description' => 'A module with a large video.',
+        'learning_objectives' => 'Watch the video.',
+        'estimated_duration' => 30,
+        'sequence' => 1,
+        'is_required' => 1,
+    ])->assertRedirect();
+
+    $module = $course->modules()->sole();
+    $this->post(route('trainer.materials.store', [$course, $module]), [
+        'title' => 'Large training video',
+        'type' => 'video',
+        'file' => UploadedFile::fake()->create('training.mp4', 51201, 'video/mp4'),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $material = Material::where('module_id', $module->id)->sole();
+    Storage::disk('local')->assertExists($material->file_path);
+});
 
 test('trainer uploads are available to admin and to a teacher enrolled in the published workshop', function () {
     Storage::fake('local');

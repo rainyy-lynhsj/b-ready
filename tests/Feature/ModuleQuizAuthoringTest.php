@@ -284,3 +284,33 @@ test('trainers can upload, view, download, and delete module PDF materials', fun
 
     Storage::disk('local')->assertMissing($material->file_path);
 });
+
+test('PowerPoint materials without a PDF preview are not embedded or opened as files', function () {
+    Storage::fake('local');
+    $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
+    $module = Module::where('title', 'Fundamentals of Seismic Hazards & School Risk Assessment')->firstOrFail();
+
+    $this->actingAs($trainer)
+        ->post(route('trainer.materials.store', [$module->course_id, $module->id]), [
+            'title' => 'Training Presentation',
+            'type' => 'presentation',
+            'file' => UploadedFile::fake()->create(
+                'training.pptx',
+                1,
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+            ),
+        ])
+        ->assertRedirect(route('trainer.courses.show', $module->course_id))
+        ->assertSessionHasNoErrors();
+
+    $material = Material::where('title', 'Training Presentation')->firstOrFail();
+    $materialRoute = [$module->course_id, $module->id, $material->id];
+
+    $this->actingAs($trainer)
+        ->get(route('trainer.courses.show', $module->course_id))
+        ->assertOk()
+        ->assertDontSee(route('trainer.materials.view', $materialRoute), false)
+        ->assertSee(route('trainer.materials.download', $materialRoute), false);
+
+    $this->get(route('trainer.materials.view', $materialRoute))->assertNotFound();
+});

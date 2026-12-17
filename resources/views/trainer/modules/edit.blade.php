@@ -268,7 +268,9 @@
                                     @if ($material->external_url)
                                         <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline">Open link</a>
                                     @elseif ($material->file_path)
-                                        <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline">View</a>
+                                        @if ($material->type !== 'presentation' || $material->presentationPreviewPath())
+                                            <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline">View</a>
+                                        @endif
                                         <a href="{{ route('trainer.materials.download', $materialRoute) }}" class="text-emerald-700 hover:underline">Download</a>
                                     @endif
                                     <a href="{{ route('trainer.materials.edit', $materialRoute) }}" class="text-slate-700 hover:underline">Edit</a>

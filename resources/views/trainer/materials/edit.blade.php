@@ -148,9 +148,11 @@
                                     <span class="font-semibold text-emerald-900">Current Attachment:</span>
                                     @if ($material->file_path)
                                         <span class="flex items-center gap-3">
-                                            <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">
-                                                View Current File
-                                            </a>
+                                            @if ($material->type !== 'presentation' || $material->presentationPreviewPath())
+                                                <a href="{{ route('trainer.materials.view', $materialRoute) }}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">
+                                                    View Current File
+                                                </a>
+                                            @endif
                                             <a href="{{ route('trainer.materials.download', $materialRoute) }}" class="font-bold text-emerald-700 hover:underline">
                                                 Download
                                             </a>
@@ -170,7 +172,7 @@
                                         Click to upload a replacement file (optional)
                                     </p>
                                     <p class="text-sm font-bold text-emerald-700" x-show="fileName" x-text="'Selected: ' + fileName"></p>
-                                    <p class="text-xs text-slate-400 mt-1">Leave empty to keep existing file</p>
+                                    <p class="text-xs text-slate-400 mt-1" x-text="materialType === 'video' ? 'MP4 video · Max 200 MB. Leave empty to keep existing file.' : 'Max 50 MB. Leave empty to keep existing file.'"></p>
                                     <input type="file" id="file" name="file" accept=".pdf,.pptx,.mp4,.png,.jpg,.jpeg" class="hidden" @change="fileName = $event.target.files[0]?.name || ''">
                                 </label>
                             </div>

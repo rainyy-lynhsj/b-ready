@@ -308,11 +308,16 @@ class LearningController extends Controller
             return response()->file(Storage::disk('local')->path($preview), ['Content-Type' => 'application/pdf']);
         }
 
-        abort_unless(in_array($material->type, ['video', 'pdf', 'image'], true), 404);
+        $isPptx = strtolower(pathinfo($material->file_path ?? '', PATHINFO_EXTENSION)) === 'pptx';
+        abort_unless(in_array($material->type, ['video', 'pdf', 'image'], true) || $isPptx, 404);
         $disk = $material->storageDisk();
         abort_unless($disk, 404);
 
-        return response()->file(Storage::disk($disk)->path($material->file_path));
+        $headers = $isPptx
+            ? ['Content-Type' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation']
+            : [];
+
+        return response()->file(Storage::disk($disk)->path($material->file_path), $headers);
     }
 
     private function recordMaterialProgress(Workshop $workshop, Module $module, int $teacherId, int $materialId, bool $finishedCheckpointVideo = false): void

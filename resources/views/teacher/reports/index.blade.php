@@ -80,16 +80,16 @@
                     </div>
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 gap-6">
                     @foreach ($trainingProgress as $item)
-                        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between hover:border-emerald-300 transition-all">
+                        <article class="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md sm:p-8">
                             <div>
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-0.5">
+                                        <span class="inline-block rounded-md border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                                             Workshop
                                         </span>
-                                        <h4 class="mt-2 text-base font-extrabold text-slate-900">{{ $item->workshop->title }}</h4>
+                                        <h4 class="mt-3 text-lg font-extrabold text-slate-900">{{ $item->workshop->title }}</h4>
                                     </div>
                                     @if ($item->is_completed)
                                         <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200 shrink-0">
@@ -106,39 +106,39 @@
                                 </div>
 
                                 <div class="mt-4">
-                                    <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-600">
                                         <span>Curriculum Progress</span>
-                                        <span class="font-extrabold text-slate-900">{{ $item->progress_percentage }}% ({{ $item->completed_modules }}/{{ $item->total_modules }} Modules)</span>
+                                        <span class="font-extrabold text-slate-900">{{ $item->progress_percentage }}% ({{ $item->completed_modules }}/{{ $item->total_modules }} modules)</span>
                                     </div>
-                                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100">
                                         <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: {{ $item->progress_percentage }}%"></div>
                                     </div>
                                 </div>
 
-                                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
                                     <span>Joined: <strong>{{ $item->enrollment->joined_at ? $item->enrollment->joined_at->format('M d, Y') : 'Active' }}</strong></span>
                                     <span>Trainer: <strong>{{ $item->workshop->trainer->name ?? 'DRR Trainer' }}</strong></span>
                                 </div>
                             </div>
 
-                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
-                                <a href="{{ route('teacher.workshops.show', $item->workshop) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
+                            <div class="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
+                                <a href="{{ route('teacher.workshops.show', $item->workshop) }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 transition hover:text-slate-900">
                                     View Syllabus
                                 </a>
 
                                 @if ($item->next_module)
                                     <a href="{{ route('teacher.learning.module', [$item->workshop, $item->next_module]) }}"
-                                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors">
+                                       class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-800">
                                         Resume Module {{ $item->next_module_sequence }} &rarr;
                                     </a>
                                 @else
                                     <a href="{{ route('teacher.workshops.show', $item->workshop) }}"
-                                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors">
+                                       class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-800">
                                         Review Workshop &bull; 100%
                                     </a>
                                 @endif
                             </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
             @endif
@@ -320,16 +320,16 @@
                     No certificate requests yet. Complete the required workshop modules and pass the final assessment to request a certificate.
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 gap-6">
                     @foreach ($certifications as $cert)
-                        <div class="bg-white rounded-3xl border border-amber-200/80 p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md hover:border-amber-400 transition-all">
+                        <article class="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-200/80 bg-white p-6 shadow-sm transition-all hover:border-amber-400 hover:shadow-md sm:p-8">
                             <div class="absolute -top-12 -right-12 w-36 h-36 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
 
-                            <div>
+                            <div class="relative">
                                 <div class="flex items-center gap-4">
-                                    <div class="h-16 w-16 rounded-2xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 p-1 shadow-md border-2 border-amber-500/40 shrink-0 flex items-center justify-center">
+                                    <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-500/40 bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 p-1 shadow-md">
                                         <div class="h-full w-full rounded-xl bg-slate-900 text-amber-300 flex flex-col items-center justify-center text-center p-1">
-                                            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="h-6 w-6 text-amber-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                                 <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                             </svg>
                                             <span class="text-[7px] font-extrabold tracking-widest uppercase mt-0.5 text-amber-200">DRR</span>
@@ -337,48 +337,48 @@
                                     </div>
 
                                     <div>
-                                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                        <span class="inline-block rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-amber-800">
                                             {{ $cert->badge_name }}
                                         </span>
-                                        <span class="ml-1 text-[10px] font-bold uppercase {{ $cert->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }}">
+                                        <span class="ml-2 text-xs font-bold uppercase {{ $cert->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }}">
                                             {{ $cert->status === 'approved' ? 'Approved' : 'Pending approval' }}
                                         </span>
-                                        <h4 class="mt-1 text-sm font-extrabold text-slate-900 leading-tight">
+                                        <h4 class="mt-2 text-lg font-extrabold leading-snug text-slate-900">
                                             {{ $cert->workshop->title }}
                                         </h4>
                                     </div>
                                 </div>
 
-                                <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1 text-slate-600">
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-400">Certificate No:</span>
-                                        <span class="font-mono font-bold text-slate-900">{{ $cert->certificate_number }}</span>
+                                <div class="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-sm sm:grid-cols-3 sm:p-5">
+                                    <div class="min-w-0">
+                                        <span class="block text-xs font-medium text-slate-500">Certificate number</span>
+                                        <span class="mt-1 block break-all font-mono font-bold text-slate-900">{{ $cert->certificate_number }}</span>
                                     </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-400">Date Issued:</span>
-                                        <span class="font-semibold text-slate-700">{{ $cert->certified_at ? $cert->certified_at->format('M d, Y') : now()->format('M d, Y') }}</span>
+                                    <div>
+                                        <span class="block text-xs font-medium text-slate-500">Date issued</span>
+                                        <span class="mt-1 block font-semibold text-slate-800">{{ $cert->certified_at ? $cert->certified_at->format('M d, Y') : now()->format('M d, Y') }}</span>
                                     </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-400">Trainer:</span>
-                                        <span class="font-semibold text-slate-700">{{ $cert->workshop->trainer->name ?? 'DRR Specialist' }}</span>
+                                    <div>
+                                        <span class="block text-xs font-medium text-slate-500">Trainer</span>
+                                        <span class="mt-1 block font-semibold text-slate-800">{{ $cert->workshop->trainer->name ?? 'DRR Specialist' }}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="relative mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                                 <a href="{{ route('teacher.assessments.certificate', $cert->workshop) }}" target="_blank"
-                                   class="flex-1 text-center py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-colors">
+                                   class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-600 sm:w-auto">
                                     View / Print &rarr;
                                 </a>
 
                                 @if ($cert->workshop->classroomPackage)
                                     <a href="{{ route('teacher.packages.show', $cert->workshop->classroomPackage) }}"
-                                       class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-emerald-700 font-bold text-xs transition-colors shadow-2xs">
+                                       class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50 sm:w-auto">
                                         Classroom Package
                                     </a>
                                 @endif
                             </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
             @endif

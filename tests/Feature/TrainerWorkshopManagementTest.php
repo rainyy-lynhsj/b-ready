@@ -12,6 +12,24 @@ beforeEach(function () {
     $this->seed();
 });
 
+test('save classroom package button appears after material upload controls', function () {
+    $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
+    $workshop = Workshop::where('title', 'Comprehensive Typhoon & Flood Safety Workshop')->firstOrFail();
+
+    $response = $this->actingAs($trainer)
+        ->get(route('trainer.workshops.show', ['workshop' => $workshop, 'section' => 'package']))
+        ->assertOk();
+
+    $html = $response->getContent();
+    $uploadButtonPosition = strpos($html, 'Upload Material');
+    $saveButtonPosition = strpos($html, 'Save Classroom Package');
+
+    $this->assertNotFalse($uploadButtonPosition);
+    $this->assertNotFalse($saveButtonPosition);
+    $this->assertGreaterThan($uploadButtonPosition, $saveButtonPosition);
+    $this->assertStringContainsString('form="classroom-package-form"', $html);
+});
+
 test('trainers can manage their workshops from the trainer portal', function () {
     $trainer = User::where('email', 'trainer@example.com')->firstOrFail();
     $course = Course::where('title', 'School Earthquake & Fire Readiness Protocol')->firstOrFail();
